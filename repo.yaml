@@ -37,3 +37,6 @@ repos:
 
   - name: tctp
     remote: https://github.com/DeveloperRyou/tctp.git
+
+  - name: side-income
+    remote: https://github.com/DeveloperRyou/side-income.git
