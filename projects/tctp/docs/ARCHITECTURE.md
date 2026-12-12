@@ -147,6 +147,10 @@ step(world, commands)
 - `Soldier` 는 위치·방향·이동 목표·소속(분대/조)과 이름·직책·몸 크기·휴대 장비, 몸 상태(하중·자세·상태·부상·혈액·스트레스·지구력)를 가진다 ([objects/soldier.md](objects/soldier.md)). 장비는 id 로만 들고, 성능은 `ContentDb.equipment` 에서 찾는다 (하중은 편성 때 계산해 둔다).
 - 지형 격자는 지도에서만 만들어지고 바뀌지 않아 해시에 넣지 않는다. 1199 × 1001 칸 기준 굽기에 약 60ms.
 
+## C# 시뮬 (`dotnet/`)
+
+`packages/sim` 을 옮긴 것으로, 같은 지도·시드·명령 기록이면 `stateHash` 까지 같다 (`./dotnet/parity.sh` 가 무작위 명령 판으로 대조). 라이브러리 `Tctp.Sim` (netstandard2.1, Unity 용) 은 파일·JSON 을 다루지 않고, `Tctp.Tools` 가 콘텐츠 읽기·벤치(`bench`)·로컬 WebSocket 서버(`serve`, localhost 전용)를 맡는다. 웹 클라이언트는 [`host.ts`](../packages/client/src/host.ts) 의 `GameHost` 뒤에서 브라우저 TS 판과 서버 판(`?server=1`)을 같게 다룬다. 행동 확인장은 TS 로만 돈다.
+
 ## 클라이언트 (`packages/client/src`)
 
 | 파일 | 내용 |

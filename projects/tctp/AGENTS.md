@@ -26,7 +26,7 @@ npm run fetch-map -- <id> <남> <서> <북> <동> [이름]   # content/maps/<id>
 - `packages/client`: 입력 → `Command` → `Session`(sim, 고정 틱 루프) → `Snapshot` → `Renderer` 구현이 그린다. 렌더러는 `World` 를 보지 않는다 (교체 방법은 `docs/ARCHITECTURE.md` "프런트엔드 경계").
 - `packages/render3d`: Three.js 3D 렌더러 POC (`?view=3d`). 지도에 층수·지붕 정보가 없어 건물 높이는 바닥 면적으로 어림한다.
 - `packages/tools`: Node 전용 도구. `content/` 를 읽고 쓴다.
-- `dotnet/`: C# 시뮬 이식 중 (단계·규칙은 `dotnet/README.md`). 게임은 아직 TS sim 으로 돈다. 옮긴 부분의 TS 규칙을 바꾸면 C# 도 고치고 `./dotnet/parity.sh` 로 대조한다.
+- `dotnet/`: C# 시뮬 (단계는 `dotnet/README.md`). 1~6단계 완료: 웹 2D 는 `?server=1` 이면 C# 로컬 서버, 아니면 TS sim. 드릴·테스트 이식과 TS sim 삭제는 남았다. TS 시뮬 규칙을 바꾸면 C# 도 고치고 `./dotnet/parity.sh` 로 대조한다.
 - `content/maps/raw/` 는 OSM·고도 원본 캐시 (git 제외).
 - 틱 흐름: 상태는 `step(world, cmds)`([`packages/sim/src/core/world.ts`](packages/sim/src/core/world.ts)) 안에서만 바뀌고, 명령은 `applyCommand`([`command/command.ts`](packages/sim/src/command/command.ts))로 들어가 병사 행동(`Action`, [`command/action.ts`](packages/sim/src/command/action.ts))이 되고, 행동이 매 틱 진행된다 (구조: [`docs/objects/action.md`](docs/objects/action.md)). 클라이언트는 틱마다 낸 명령을 `commandLog` 에 쌓은 뒤 `step` 을 부른다. 테스트·headless 는 `runReplay` + `stateHash`([`core/replay.ts`](packages/sim/src/core/replay.ts))로 결정성을 비교한다.
 - 콘텐츠: [`content/campaign.json`](content/campaign.json)(과정 사다리) → `scenarios/*.json` → `orgs/*.json`(편제) → `equipment.json`(화기·탄약). 병사는 `buildSoldiers`([`content/scenario.ts`](packages/sim/src/content/scenario.ts))로 편제에서 세운다. 지도는 `rasdorf.json`(마을)·`gamaksan.json`(산지, bd1).
@@ -34,7 +34,7 @@ npm run fetch-map -- <id> <남> <서> <북> <동> [이름]   # content/maps/<id>
 - `CLAUDE.md`, `AGENTS.md`, `docs/`, `.claude/` 는 ai-documents 레포(`projects/tctp/`)를 가리키는 심볼릭 링크다. 수정은 링크를 따라가 그쪽 레포에서 커밋·푸시한다.
 
 ## 원칙
-- **결정성**: 시드 RNG([`core/rng.ts`](packages/sim/src/core/rng.ts))만 쓴다 (`Math.random()` 금지). 시간은 정수 `tick` (1틱 = 0.25초, [`core/time.ts`](packages/sim/src/core/time.ts). 튜닝 수치는 초 단위로 적고 `secToTicks` 로 바꾼다). 같은 지도·시드·명령 기록 → 같은 `stateHash`.
+- **결정성**: 시드 RNG([`core/rng.ts`](packages/sim/src/core/rng.ts))만 쓴다 (`Math.random()` 금지). 시간은 정수 `tick` (1틱 = 0.25초, [`core/time.ts`](packages/sim/src/core/time.ts). 튜닝 수치는 초 단위로 적고 `secToTicks` 로 바꾼다). 같은 지도·시드·명령 기록 → 같은 `stateHash`. 시뮬에서 `Math.exp`·`Math.pow`·`**` 대신 [`core/detmath.ts`](packages/sim/src/core/detmath.ts) 를 쓴다 (V8 값은 C# 에서 재현할 수 없다).
 - **명령은 데이터**: 플레이어·AI 모두 `Command` 를 내고, 시뮬은 틱 시작 때 적용한다. 리플레이·사후검토·버그 재현은 명령 기록(`TimedCommand[]`)으로 한다.
 - **같은 사람 객체**: 아군·적 모두 `Soldier`. 진영과 장비만 다르다. 적 AI 도 플레이어와 같은 `Command` 만 쓴다.
 - **실제 지도, 연속 좌표**: 헥스 없음. 미터 좌표 (x 동쪽, y 남쪽, 원점 북서). 사람 = 지름 1m 실척.
