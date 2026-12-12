@@ -26,6 +26,7 @@ npm run fetch-map -- <id> <남> <서> <북> <동> [이름]   # content/maps/<id>
 - `packages/client`: 입력 → `Command` → `Session`(sim, 고정 틱 루프) → `Snapshot` → `Renderer` 구현이 그린다. 렌더러는 `World` 를 보지 않는다 (교체 방법은 `docs/ARCHITECTURE.md` "프런트엔드 경계").
 - `packages/render3d`: Three.js 3D 렌더러 POC (`?view=3d`). 지도에 층수·지붕 정보가 없어 건물 높이는 바닥 면적으로 어림한다.
 - `packages/tools`: Node 전용 도구. `content/` 를 읽고 쓴다.
+- `dotnet/`: C# 시뮬 이식 중 (단계·규칙은 `dotnet/README.md`). 게임은 아직 TS sim 으로 돈다. 옮긴 부분의 TS 규칙을 바꾸면 C# 도 고치고 `./dotnet/parity.sh` 로 대조한다.
 - `content/maps/raw/` 는 OSM·고도 원본 캐시 (git 제외).
 - 틱 흐름: 상태는 `step(world, cmds)`([`packages/sim/src/core/world.ts`](packages/sim/src/core/world.ts)) 안에서만 바뀌고, 명령은 `applyCommand`([`command/command.ts`](packages/sim/src/command/command.ts))로 들어가 병사 행동(`Action`, [`command/action.ts`](packages/sim/src/command/action.ts))이 되고, 행동이 매 틱 진행된다 (구조: [`docs/objects/action.md`](docs/objects/action.md)). 클라이언트는 틱마다 낸 명령을 `commandLog` 에 쌓은 뒤 `step` 을 부른다. 테스트·headless 는 `runReplay` + `stateHash`([`core/replay.ts`](packages/sim/src/core/replay.ts))로 결정성을 비교한다.
 - 콘텐츠: [`content/campaign.json`](content/campaign.json)(과정 사다리) → `scenarios/*.json` → `orgs/*.json`(편제) → `equipment.json`(화기·탄약). 병사는 `buildSoldiers`([`content/scenario.ts`](packages/sim/src/content/scenario.ts))로 편제에서 세운다. 지도는 `rasdorf.json`(마을)·`gamaksan.json`(산지, bd1).
