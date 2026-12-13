@@ -124,7 +124,7 @@
 
 ### 근거와 기준 표 (#30) — 소총·기관총 산포 검증
 
-근거와 접근 실패는 [research/30-dispersion.md](../research/30-dispersion.md). 코드는 [`Combat/Accuracy.cs`](../../dotnet/Tctp.Sim/Combat/Accuracy.cs) (닫힌 식·근거 상수), 검증은 [`tools/src/accuracy.test.ts`](../../dotnet/Tctp.Tests/AccuracyTest.cs) 와 드릴 `hit-*`.
+근거와 접근 실패는 [research/30-dispersion.md](../research/30-dispersion.md). 코드는 [`Combat/Accuracy.cs`](../../dotnet/Tctp.Sim/Combat/Accuracy.cs) (닫힌 식·근거 상수), 검증은 [`AccuracyTest.cs`](../../dotnet/Tctp.Tests/AccuracyTest.cs) 와 드릴 `hit-*`.
 
 **명중 확률 닫힌 식** (멈춘 표적, 평지·지물 없음): 가로 어긋남 = 총기 산포 σd 와 겨눔 어긋남 `VARY.hold × 기준 산포 × d` (자세 계수 없음, `fireStep`) 의 합성, 세로 = σd. 표적 상자 안(§4 반폭 0.25 m, 키 1.75 m, 조준점 키 × 0.6)에 들면 명중. 시뮬 한 발(1500회)과 ±0.04 안에서 같다.
 

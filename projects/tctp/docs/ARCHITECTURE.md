@@ -41,79 +41,79 @@ content/  (지도·시나리오 JSON)
 
 | 파일 | 내용 |
 |---|---|
-| [`types.ts`](../dotnet/Tctp.Sim/Core/Types.cs) | `World` (지도, 지형 격자, RNG, 정수 `tick`, `soldiers`, 진영별 `contacts`, `log`), `Soldier` (이름·직책·몸 크기·휴대 장비·하중·자세·상태·부상·혈액·스트레스·지구력·위치), `Wound`, `Contact`, `Side` |
-| [`time.ts`](../dotnet/Tctp.Sim/Core/Time.cs) | 시간 상수 `DT = 0.25`, `TICKS_PER_SEC = 4`, `secToTicks`, 초당 확률 → 틱 확률 `perSecChance`. 튜닝 수치는 초 단위로 적고 틱으로 바꾼다 (DT 를 바꿔도 다른 상수는 그대로) |
-| [`world.ts`](../dotnet/Tctp.Sim/Core/World.cs) | `createWorld`, `step` (시간 상수 재노출) |
-| [`rng.ts`](../dotnet/Tctp.Sim/Core/Rng.cs) | mulberry32 RNG. 상태가 숫자 하나라 해시·세이브에 그대로 담긴다 |
-| [`vary.ts`](../dotnet/Tctp.Sim/Core/Vary.cs) | 사건별 흔들림 `VARY` (반응 시간·걸음·서는 자리·조준 시간·겨눔·재장전·스트레스), `vary`·`gauss`·`inDisk`. 능력치가 아닌 사건 잡음 |
-| [`replay.ts`](../dotnet/Tctp.Sim/Core/World.cs) | `runReplay`(명령 기록 재생), `stateHash`(FNV-1a 상태 지문) |
+| [`Types.cs`](../dotnet/Tctp.Sim/Core/Types.cs) | `World` (지도, 지형 격자, RNG, 정수 `tick`, `soldiers`, 진영별 `contacts`, `log`), `Soldier` (이름·직책·몸 크기·휴대 장비·하중·자세·상태·부상·혈액·스트레스·지구력·위치), `Wound`, `Contact`, `Side` |
+| [`Time.cs`](../dotnet/Tctp.Sim/Core/Time.cs) | 시간 상수 `DT = 0.25`, `TICKS_PER_SEC = 4`, `secToTicks`, 초당 확률 → 틱 확률 `perSecChance`. 튜닝 수치는 초 단위로 적고 틱으로 바꾼다 (DT 를 바꿔도 다른 상수는 그대로) |
+| [`World.cs`](../dotnet/Tctp.Sim/Core/World.cs) | `createWorld`, `step` (시간 상수 재노출) |
+| [`Rng.cs`](../dotnet/Tctp.Sim/Core/Rng.cs) | mulberry32 RNG. 상태가 숫자 하나라 해시·세이브에 그대로 담긴다 |
+| [`Vary.cs`](../dotnet/Tctp.Sim/Core/Vary.cs) | 사건별 흔들림 `VARY` (반응 시간·걸음·서는 자리·조준 시간·겨눔·재장전·스트레스), `vary`·`gauss`·`inDisk`. 능력치가 아닌 사건 잡음 |
+| [`World.cs`](../dotnet/Tctp.Sim/Core/World.cs) | `runReplay`(명령 기록 재생), `stateHash`(FNV-1a 상태 지문) |
 
 ### [`Command/`](../dotnet/Tctp.Sim/Command) — 입력 → 병사 행동
 
 | 파일 | 내용 |
 |---|---|
-| [`leader.ts`](../dotnet/Tctp.Sim/Command/Order.cs) | 리더 로직: 분대·조 임무 `OrderSpec` 을 조원 개인 명령으로 나눔, 교전 규칙 `Roe`(hold·return·free)로 사격 고름 `updateLeaders`, 지휘 권한(`World.control`) |
-| [`command.ts`](../dotnet/Tctp.Sim/Command/Order.cs) | `Command` 유니온(개인 명령 `Individual` + 부대 명령 `order`·`roe`), `applyIndividual`, `TimedCommand`, `applyCommand`, 혼란 중 미룬 명령 `applyDueOrders` |
-| [`path.ts`](../dotnet/Tctp.Sim/Command/Path.cs) | 경로 탐색 `planRoute`: 이동 명령 때 거친 격자 A* → 줄 당겨 펴기 → 시드 난수로 휘기, 튜닝 상수 `PATH`. 식은 [calc/movement.md](calc/movement.md) "경로 탐색" |
-| [`spacing.ts`](../dotnet/Tctp.Sim/Command/Shelter.cs) | 병사 사이 최소 간격: 겹친 짝 떼기 `separate`(step 이 행동 뒤에 부름), 목표 둘레 먼저 선 병사 곁에서 멈추기 `blockedNear`, 여럿을 한 점으로 보낼 때의 자리 `slotOffset`, 튜닝 상수 `SPACING`. 식은 [calc/movement.md](calc/movement.md) |
-| [`formation.ts`](../dotnet/Tctp.Sim/Command/Formation.cs) · [`group.ts`](../dotnet/Tctp.Sim/Command/Formation.cs) | 대형 이동(#16): 대형 `FormationKind`·무리 `FormationGroup`·자리 계산 `slotPoint`·튜닝 `FORMATION`, 무리 열기 `openGroup`·안내점 진행 `updateGroups`(step 이 `updateActions` 앞에 부름). 식은 [calc/movement.md](calc/movement.md) "대형 이동" |
-| [`collect.ts`](../dotnet/Tctp.Sim/Command/Supply.cs) · [`give.ts`](../dotnet/Tctp.Sim/Command/Supply.cs) | 장비 옮기기: 줍기 `collectStep`(쓰러진 전우·보급소에서, `planTake`·`transfer`·호환 탄 `canUseAmmo`, 튜닝 `COLLECT`), 건네기·받기 `giveStep`·`receiveStep`(전우끼리 양쪽 묶임·끊기면 거기까지, 튜닝 `GIVE`). 규칙은 [objects/action.md](objects/action.md) |
-| [`action.ts`](../dotnet/Tctp.Sim/Command/Action.cs) | 병사 행동 `Action`(`move`·`fire`·`reload`·`rest`), 종류별 처리 함수 표 `ACTIONS`, 매 틱 `updateActions`, `destOf`, 튜닝 상수 `MOVE`. 구조는 [objects/action.md](objects/action.md) |
+| [`Order.cs`](../dotnet/Tctp.Sim/Command/Order.cs) | 리더 로직: 분대·조 임무 `OrderSpec` 을 조원 개인 명령으로 나눔, 교전 규칙 `Roe`(hold·return·free)로 사격 고름 `updateLeaders`, 지휘 권한(`World.control`) |
+| [`Order.cs`](../dotnet/Tctp.Sim/Command/Order.cs) | `Command` 유니온(개인 명령 `Individual` + 부대 명령 `order`·`roe`), `applyIndividual`, `TimedCommand`, `applyCommand`, 혼란 중 미룬 명령 `applyDueOrders` |
+| [`Path.cs`](../dotnet/Tctp.Sim/Command/Path.cs) | 경로 탐색 `planRoute`: 이동 명령 때 거친 격자 A* → 줄 당겨 펴기 → 시드 난수로 휘기, 튜닝 상수 `PATH`. 식은 [calc/movement.md](calc/movement.md) "경로 탐색" |
+| [`Shelter.cs`](../dotnet/Tctp.Sim/Command/Shelter.cs) | 병사 사이 최소 간격: 겹친 짝 떼기 `separate`(step 이 행동 뒤에 부름), 목표 둘레 먼저 선 병사 곁에서 멈추기 `blockedNear`, 여럿을 한 점으로 보낼 때의 자리 `slotOffset`, 튜닝 상수 `SPACING`. 식은 [calc/movement.md](calc/movement.md) |
+| [`Formation.cs`](../dotnet/Tctp.Sim/Command/Formation.cs) | 대형 이동(#16): 대형 `FormationKind`·무리 `FormationGroup`·자리 계산 `slotPoint`·튜닝 `FORMATION`, 무리 열기 `openGroup`·안내점 진행 `updateGroups`(step 이 `updateActions` 앞에 부름). 식은 [calc/movement.md](calc/movement.md) "대형 이동" |
+| [`Supply.cs`](../dotnet/Tctp.Sim/Command/Supply.cs) | 장비 옮기기: 줍기 `collectStep`(쓰러진 전우·보급소에서, `planTake`·`transfer`·호환 탄 `canUseAmmo`, 튜닝 `COLLECT`), 건네기·받기 `giveStep`·`receiveStep`(전우끼리 양쪽 묶임·끊기면 거기까지, 튜닝 `GIVE`). 규칙은 [objects/action.md](objects/action.md) |
+| [`Action.cs`](../dotnet/Tctp.Sim/Command/Action.cs) | 병사 행동 `Action`(`move`·`fire`·`reload`·`rest`), 종류별 처리 함수 표 `ACTIONS`, 매 틱 `updateActions`, `destOf`, 튜닝 상수 `MOVE`. 구조는 [objects/action.md](objects/action.md) |
 
 ### [`Body/`](../dotnet/Tctp.Sim/Body) — 몸 상태: 자세·속도·심리, 부상, 늘고 주는 수치
 
 | 파일 | 내용 |
 |---|---|
-| [`soldier.ts`](../dotnet/Tctp.Sim/Body/Soldier.cs) | 기본 몸 `BODY`, 휴대 무게 한도 `checkCarry`, 몸 상태: 자세별 높이·기본 속도·약진 속도, 심리 단계 `stressLevelOf`, 하중 `loadOf`, 속도 `speedOf(s, gait)`, 매 틱 `updateBody` (출혈·지구력·상태·자세·스트레스). 기본 상태 전환 `updateBaseState` (감시 ↔ 휴식, #25). 튜닝 상수 `BASE_STATE`·`POSTURE_HEIGHT`·`BASE_SPEED`·`RUSH_SPEED`·`LOAD`·`STAMINA`·`STRESS` |
-| [`wound.ts`](../dotnet/Tctp.Sim/Body/Wound.cs) | 부상: `rollWound`(부위·탄 위력·총탄/파편 → 정도·출혈), 부위 기능 `partLevel`·`armUse`·`legUse`, `isDead`·`isIncapacitated`·`isWeak`. 튜닝 상수 `WOUND` |
-| [`rates.ts`](../dotnet/Tctp.Sim/Body/Rates.cs) | 늘고 주는 몸 수치: 스트레스(`threat`·`addStress`·`shock`·`buddyDown`·`updateStress`), 지구력 `updateStamina`, 출혈 `updateBlood`. 튜닝 상수 `RATES` ([calc/rates.md](calc/rates.md)) |
+| [`Soldier.cs`](../dotnet/Tctp.Sim/Body/Soldier.cs) | 기본 몸 `BODY`, 휴대 무게 한도 `checkCarry`, 몸 상태: 자세별 높이·기본 속도·약진 속도, 심리 단계 `stressLevelOf`, 하중 `loadOf`, 속도 `speedOf(s, gait)`, 매 틱 `updateBody` (출혈·지구력·상태·자세·스트레스). 기본 상태 전환 `updateBaseState` (감시 ↔ 휴식, #25). 튜닝 상수 `BASE_STATE`·`POSTURE_HEIGHT`·`BASE_SPEED`·`RUSH_SPEED`·`LOAD`·`STAMINA`·`STRESS` |
+| [`Wound.cs`](../dotnet/Tctp.Sim/Body/Wound.cs) | 부상: `rollWound`(부위·탄 위력·총탄/파편 → 정도·출혈), 부위 기능 `partLevel`·`armUse`·`legUse`, `isDead`·`isIncapacitated`·`isWeak`. 튜닝 상수 `WOUND` |
+| [`Rates.cs`](../dotnet/Tctp.Sim/Body/Rates.cs) | 늘고 주는 몸 수치: 스트레스(`threat`·`addStress`·`shock`·`buddyDown`·`updateStress`), 지구력 `updateStamina`, 출혈 `updateBlood`. 튜닝 상수 `RATES` ([calc/rates.md](calc/rates.md)) |
 
 ### [`Combat/`](../dotnet/Tctp.Sim/Combat) — 사격 판정
 
 | 파일 | 내용 |
 |---|---|
-| [`volume.ts`](../dotnet/Tctp.Sim/Combat/Volume.cs) | 사격량: 명령의 `FireVolume`(단계·발 수)과 거리·표적 뚜렷함·심리·남은 탄·방아쇠 조절·템포로 한 번 당길 발 수와 쉼을 정하는 `planPull`. 튜닝 상수 `FIRE_VOLUME` |
-| [`fire.ts`](../dotnet/Tctp.Sim/Combat/Fire.cs) | 화기 트리거 `pullTrigger` → 탄도선 판정(사람·지물·땅), 근탄 제압, 폭발, 부위 피해. 튜닝 상수 `FIRE`, 조준점 `AimPoint` |
+| [`Volume.cs`](../dotnet/Tctp.Sim/Combat/Volume.cs) | 사격량: 명령의 `FireVolume`(단계·발 수)과 거리·표적 뚜렷함·심리·남은 탄·방아쇠 조절·템포로 한 번 당길 발 수와 쉼을 정하는 `planPull`. 튜닝 상수 `FIRE_VOLUME` |
+| [`Fire.cs`](../dotnet/Tctp.Sim/Combat/Fire.cs) | 화기 트리거 `pullTrigger` → 탄도선 판정(사람·지물·땅), 근탄 제압, 폭발, 부위 피해. 튜닝 상수 `FIRE`, 조준점 `AimPoint` |
 
 ### [`Perception/`](../dotnet/Tctp.Sim/Perception) — 보는 것: 경계 시선, 시야·탐지
 
 | 파일 | 내용 |
 |---|---|
-| [`hearing.ts`](../dotnet/Tctp.Sim/Perception/Hearing.cs) | 듣기 (#35): 이번 틱 탄의 총성·폭발음 크기 `loudness`·`soundOf`, 모든 병사가 듣고 스트레스가 오르는 `updateHearing`, 가장 큰 적 소리 `loudestFoe` (돌아보기는 scan.ts) |
-| [`scan.ts`](../dotnet/Tctp.Sim/Perception/Scan.cs) | 경계(시선): 분대 안 자리별 경계 구역 `sectorOf`, 눈 방향 `look` 을 정하는 `updateScan`. 튜닝 상수 `SCAN` |
-| [`comms.ts`](../dotnet/Tctp.Sim/Perception/Comms.cs) | 접촉 보고 (#45): 목소리 인식률 `recognition`·소음·`voiceReaches`, 본 병사가 알리면(`sendReport`) 분대마다 하나씩(자기 분대는 공유, 다른 분대는 누구든 닿으면) 지연(`VOICE.baseDelay`, 스트레스로 늘어남)·위치 오차와 함께 도착(`deliverReports`)하고 받은 분대가 다시 알려 퍼짐. 병사별 앎 `knownOf`, 무전기(워키토키·배낭, `Radio`) 선 `radioLink`, 통신 선 `commsEdges`(수단별 voice·walkie·radio, 디버그, `SnapshotOptions.comms`). 튜닝 상수 `VOICE` |
-| [`vision.ts`](../dotnet/Tctp.Sim/Perception/Vision.cs) | 시선 `lineOfSight` (능선 차단·지물 감쇠, 끊긴 곳 `SightBlock` out), 시야각 `fovFactor`(눈 방향 `look` 기준), 발견 조건 `detectFactors`(x → 끝내 찾을 확률 P∞·평균 탐색 시간 τ, 계수 분해)와 탐색 계획 `searchStep`(조건이 바뀔 때만 굴림, `World.search`·`cue`, 전용 `searchRng`), 매 틱 `updateVision` 으로 병사별 `known` 갱신(직접 본 것을 `comms.ts` 가 외쳐 퍼뜨림)·진영 합친 `contacts` 만듦 (두 병사가 지난 틱과 같은 자리·몸 높이면 시선 검사 결과를 `SightCache` 에서 재사용 — 계산 캐시라 `stateHash` 와 무관). 튜닝 상수 `VISION` |
+| [`Hearing.cs`](../dotnet/Tctp.Sim/Perception/Hearing.cs) | 듣기 (#35): 이번 틱 탄의 총성·폭발음 크기 `loudness`·`soundOf`, 모든 병사가 듣고 스트레스가 오르는 `updateHearing`, 가장 큰 적 소리 `loudestFoe` (돌아보기는 scan.ts) |
+| [`Scan.cs`](../dotnet/Tctp.Sim/Perception/Scan.cs) | 경계(시선): 분대 안 자리별 경계 구역 `sectorOf`, 눈 방향 `look` 을 정하는 `updateScan`. 튜닝 상수 `SCAN` |
+| [`Comms.cs`](../dotnet/Tctp.Sim/Perception/Comms.cs) | 접촉 보고 (#45): 목소리 인식률 `recognition`·소음·`voiceReaches`, 본 병사가 알리면(`sendReport`) 분대마다 하나씩(자기 분대는 공유, 다른 분대는 누구든 닿으면) 지연(`VOICE.baseDelay`, 스트레스로 늘어남)·위치 오차와 함께 도착(`deliverReports`)하고 받은 분대가 다시 알려 퍼짐. 병사별 앎 `knownOf`, 무전기(워키토키·배낭, `Radio`) 선 `radioLink`, 통신 선 `commsEdges`(수단별 voice·walkie·radio, 디버그, `SnapshotOptions.comms`). 튜닝 상수 `VOICE` |
+| [`Vision.cs`](../dotnet/Tctp.Sim/Perception/Vision.cs) | 시선 계산은 판정 전에 여러 코어로 미리 구한다(`WarmSight`, 결과는 스레드 수와 무관, `World.Threads`). 시선 `lineOfSight` (능선 차단·지물 감쇠, 끊긴 곳 `SightBlock` out), 시야각 `fovFactor`(눈 방향 `look` 기준), 발견 조건 `detectFactors`(x → 끝내 찾을 확률 P∞·평균 탐색 시간 τ, 계수 분해)와 탐색 계획 `searchStep`(조건이 바뀔 때만 굴림, `World.search`·`cue`, 전용 `searchRng`), 매 틱 `updateVision` 으로 병사별 `known` 갱신(직접 본 것을 `comms.ts` 가 외쳐 퍼뜨림)·진영 합친 `contacts` 만듦 (두 병사가 지난 틱과 같은 자리·몸 높이면 시선 검사 결과를 `SightCache` 에서 재사용 — 계산 캐시라 `stateHash` 와 무관). 튜닝 상수 `VISION` |
 
 ### [`Terrain/`](../dotnet/Tctp.Sim/Terrain) — 지도 형식과 지형 격자
 
 | 파일 | 내용 |
 |---|---|
-| [`map.ts`](../dotnet/Tctp.Sim/Terrain/Map.cs) | `MapData` 형식 (면·선 지물, 지명, 고도 격자) |
-| [`terrain.ts`](../dotnet/Tctp.Sim/Terrain/Terrain.cs) | 지형 격자: 지도의 면·선 지물을 1m 칸으로 굽고(`terrainOf`, 지도마다 한 번), 종류별 성질 표 `TERRAIN` (지물 높이·시야 감쇠·은폐·엄폐·이동 배율). 고도 base64 디코드와 쌍선형 `elevAt` |
+| [`Map.cs`](../dotnet/Tctp.Sim/Terrain/Map.cs) | `MapData` 형식 (면·선 지물, 지명, 고도 격자) |
+| [`Terrain.cs`](../dotnet/Tctp.Sim/Terrain/Terrain.cs) | 지형 격자: 지도의 면·선 지물을 1m 칸으로 굽고(`terrainOf`, 지도마다 한 번), 종류별 성질 표 `TERRAIN` (지물 높이·시야 감쇠·은폐·엄폐·이동 배율). 고도 base64 디코드와 쌍선형 `elevAt` |
 
 ### [`Content/`](../dotnet/Tctp.Sim/Content) — 콘텐츠 형식: 장비·편제·시나리오
 
 | 파일 | 내용 |
 |---|---|
-| [`equipment.ts`](../dotnet/Tctp.Sim/Content/Equipment.cs) | 화기(`Weapon`: 직사/곡사·탄약·유효사거리)·탄약(`Ammo`: 관통력·폭발·폭발 반경·제압 반경)·장구(`Gear`: 무게) 형식, `LoadoutItem`, 화기 칸 `WEAPON_SLOTS`(주 1·보조 1), 검사 `checkLoadout` (칸 초과 포함) |
-| [`org.ts`](../dotnet/Tctp.Sim/Content/Scenario.cs) | 편제 `OrgTemplate` (공통 장구 `kit`, 조 → 직책 → 휴대 장비, 출처·추정 메모), `strengthOf`, `checkOrg` |
-| [`scenario.ts`](../dotnet/Tctp.Sim/Content/Scenario.cs) | 시나리오 형식, `ContentDb`, `buildSoldiers` (편제·대형·이름으로 병사 생성) |
+| [`Equipment.cs`](../dotnet/Tctp.Sim/Content/Equipment.cs) | 화기(`Weapon`: 직사/곡사·탄약·유효사거리)·탄약(`Ammo`: 관통력·폭발·폭발 반경·제압 반경)·장구(`Gear`: 무게) 형식, `LoadoutItem`, 화기 칸 `WEAPON_SLOTS`(주 1·보조 1), 검사 `checkLoadout` (칸 초과 포함) |
+| [`Scenario.cs`](../dotnet/Tctp.Sim/Content/Scenario.cs) | 편제 `OrgTemplate` (공통 장구 `kit`, 조 → 직책 → 휴대 장비, 출처·추정 메모), `strengthOf`, `checkOrg` |
+| [`Scenario.cs`](../dotnet/Tctp.Sim/Content/Scenario.cs) | 시나리오 형식, `ContentDb`, `buildSoldiers` (편제·대형·이름으로 병사 생성) |
 
 ### [`View/`](../dotnet/Tctp.Sim/View) — 프런트엔드와 맞닿는 곳: 고정 틱 세션, 화면용 스냅샷
 
 | 파일 | 내용 |
 |---|---|
-| [`save.ts`](../dotnet/Tctp.Sim/View/Save.cs) | 저장·불러오기 형식 `SaveData`(`SAVE_VERSION`, 시나리오 id·시드·틱·`stateHash`·명령 기록): `makeSave`, `parseSave`(옛·새 버전·빠진 항목은 `SaveError` 로 거부, 옮기기는 `migrate`), `restoreSession`(새 세계에 리플레이 → 해시가 다르면 거부, 정지 상태로) |
-| [`aar.ts`](../dotnet/Tctp.Sim/View/Aar.cs) | 사후검토: `analyzeBattle`(처음 상태의 세계에 명령 기록을 재생하며 사건 `AarEvent` — 처음 발견 `contact`·무력화/사망 `casualty`·제압 `suppressed` — 와 병사별 노출 틱을 모음, 끝 `stateHash` 포함), `AarReplay`(시간축 `seek`: 앞으로는 이어 돌리고 뒤로는 처음부터 다시) |
-| [`session.ts`](../dotnet/Tctp.Sim/View/Session.cs) | `Session`: 명령 접수(`issue`), 실제 시간 → 고정 틱 진행(`advance`, 상한 `LOOP.maxFrame`), `commandLog`, 일시정지 |
-| [`snapshot.ts`](../dotnet/Tctp.Sim/View/Snapshot.cs) | `snapshot(world, viewer, {truth})`: 렌더러용 순수 데이터 (JSON 직렬화 가능, `World` 와 참조 공유 없음). 정보 안개: 모르는 적은 빠지고, 아는 적은 `contact` = seen(실제 위치)·last(마지막 위치), 적의 이름·직책은 비운다. `truth` 는 디버그용 |
+| [`Save.cs`](../dotnet/Tctp.Sim/View/Save.cs) | 저장·불러오기 형식 `SaveData`(`SAVE_VERSION`, 시나리오 id·시드·틱·`stateHash`·명령 기록): `makeSave`, `parseSave`(옛·새 버전·빠진 항목은 `SaveError` 로 거부, 옮기기는 `migrate`), `restoreSession`(새 세계에 리플레이 → 해시가 다르면 거부, 정지 상태로) |
+| [`Aar.cs`](../dotnet/Tctp.Sim/View/Aar.cs) | 사후검토: `analyzeBattle`(처음 상태의 세계에 명령 기록을 재생하며 사건 `AarEvent` — 처음 발견 `contact`·무력화/사망 `casualty`·제압 `suppressed` — 와 병사별 노출 틱을 모음, 끝 `stateHash` 포함), `AarReplay`(시간축 `seek`: 앞으로는 이어 돌리고 뒤로는 처음부터 다시) |
+| [`Session.cs`](../dotnet/Tctp.Sim/View/Session.cs) | `Session`: 명령 접수(`issue`), 실제 시간 → 고정 틱 진행(`advance`, 상한 `LOOP.maxFrame`), `commandLog`, 일시정지 |
+| [`Snapshot.cs`](../dotnet/Tctp.Sim/View/Snapshot.cs) | `snapshot(world, viewer, {truth})`: 렌더러용 순수 데이터 (JSON 직렬화 가능, `World` 와 참조 공유 없음). 정보 안개: 모르는 적은 빠지고, 아는 적은 `contact` = seen(실제 위치)·last(마지막 위치), 적의 이름·직책은 비운다. `truth` 는 디버그용 |
 
 ### [`Tctp.Drills/`](../dotnet/Tctp.Drills) — 행동 확인장 드릴(e2e)과 테스트 도우미
 
 | 파일 | 내용 |
 |---|---|
-| [`drills.ts`](../dotnet/Tctp.Drills/Drills.cs) | 행동 확인장 드릴 `DRILLS` (작은 평지·고도 + 배치 + 명령 기록 + 확인 항목 `ever`/`always`/`end`/초, 묶음 `DRILL_GROUPS`: 이동·사격·제압·지형 시야·자세·상태 시야·도랑·참호·매복·경계), 진행기 `DrillRun` (확인 항목별 결과·판정 틱). `npm test` 와 브라우저 `?debug=drills`(서버의 `DrillService`)가 같이 쓴다 |
-| [`test-util.ts`](../dotnet/Tctp.Drills/TestUtil.cs) | 테스트·드릴용 평지 `flatMap`·고도 `withElev`, 병사 `soldier`·장비 지급 `arm`, 시험용 장비 `testCatalog` |
+| [`Drills.cs`](../dotnet/Tctp.Drills/Drills.cs) | 행동 확인장 드릴 `DRILLS` (작은 평지·고도 + 배치 + 명령 기록 + 확인 항목 `ever`/`always`/`end`/초, 묶음 `DRILL_GROUPS`: 이동·사격·제압·지형 시야·자세·상태 시야·도랑·참호·매복·경계), 진행기 `DrillRun` (확인 항목별 결과·판정 틱). `npm test` 와 브라우저 `?debug=drills`(서버의 `DrillService`)가 같이 쓴다 |
+| [`TestUtil.cs`](../dotnet/Tctp.Drills/TestUtil.cs) | 테스트·드릴용 평지 `flatMap`·고도 `withElev`, 병사 `soldier`·장비 지급 `arm`, 시험용 장비 `testCatalog` |
 
 ### 프런트엔드 경계
 
@@ -190,9 +190,9 @@ requestAnimationFrame: host.snapshot(scenario.player) → renderer.draw({snapsho
 |---|---|---|
 | [`fetch-osm.ts`](../packages/tools/src/fetch-osm.ts) | `npm run fetch-map` | Overpass 에서 bbox 의 지물을 받아 미터 좌표 `MapData` 로 변환해 `content/maps/<id>.json` 에 저장. 원본은 `content/maps/raw/` 에 캐시 (`--from-cache` 로 재변환만) |
 | [`elevation.ts`](../packages/tools/src/elevation.ts) | (fetch-osm 이 호출) | AWS Terrain Tiles (terrarium PNG) 를 받아 고도 격자로 재표본화. PNG 디코더는 직접 구현 |
-| [`calc-charts.ts`](../dotnet/Tctp.Tools/Charts.cs) | `npm run charts` | 튜닝 상수로 수치 계산 그래프를 그려 `docs/calc/img/*.svg` 로 쓴다 (식은 시뮬과 같게 옮김) |
-| [`headless.ts`](../dotnet/Tctp.Tools/Headless.cs) | `npm run headless` | 시나리오(`--scenario`, 기본 배틀 드릴 1)를 시드마다 돌려 `stateHash`, 진영별 첫 발견 시각, 아는 적 수, 소요 시간을 출력. 명령은 임시로 "플레이어 부대 전원이 적 부대 위치로 이동" |
-| [`bench-vision.ts`](../dotnet/Tctp.Tools/Bench.cs) | `npm run bench:vision -- [--sec 초] [--n 20,100,700] [--move]` | 실제 지도에 병사 N명(양 진영 격자)을 깔고 틱당 시뮬 시간·시야 비용·실시간 배수·`stateHash` 를 출력. 기본은 제자리(감시), `--move` 는 파랑 전원 이동(시선 캐시가 안 듣는 최악). 시야 비용 줄이기 전후 해시 비교에 쓴다 |
+| [`Charts.cs`](../dotnet/Tctp.Tools/Charts.cs) | `npm run charts` | 튜닝 상수로 수치 계산 그래프를 그려 `docs/calc/img/*.svg` 로 쓴다 (식은 시뮬과 같게 옮김) |
+| [`Headless.cs`](../dotnet/Tctp.Tools/Headless.cs) | `npm run headless` | 시나리오(`--scenario`, 기본 배틀 드릴 1)를 시드마다 돌려 `stateHash`, 진영별 첫 발견 시각, 아는 적 수, 소요 시간을 출력. 명령은 임시로 "플레이어 부대 전원이 적 부대 위치로 이동" |
+| [`Bench.cs`](../dotnet/Tctp.Tools/Bench.cs) | `npm run bench:vision -- [--sec 초] [--n 20,100,700] [--move] [--threads 1]` | 실제 지도에 병사 N명(양 진영 격자)을 깔고 틱당 시뮬 시간·시야 비용·실시간 배수·`stateHash` 를 출력. 기본은 제자리(감시), `--move` 는 파랑 전원 이동(시선 캐시가 안 듣는 최악). 시야 비용 줄이기 전후 해시 비교에 쓴다 |
 
 ## 데이터
 

@@ -122,5 +122,5 @@
 | PG-7V 대전차 고폭탄 (85mm) | RPG-7 | 2.2 | 260 | 3 | 8 | 90 |
 
 ## 추가하는 법
-[`content/equipment.json`](../../content/equipment.json) 의 `items` 에 한 줄 넣는다. 화기는 `slot` 을 정하고, `ammo` 가 가리키는 탄약도 있어야 한다 ([`tools/src/content.test.ts`](../../dotnet/Tctp.Tests/ContentTest.cs) 가 검사).
+[`content/equipment.json`](../../content/equipment.json) 의 `items` 에 한 줄 넣는다. 화기는 `slot` 을 정하고, `ammo` 가 가리키는 탄약도 있어야 한다 ([`ContentTest.cs`](../../dotnet/Tctp.Tests/ContentTest.cs) 가 검사).
 화기 없이 던지거나 다른 성질이 필요한 장비(수류탄이 그렇게 들어왔다)는 `kind` 를 늘리는 쪽으로 (지금은 `weapon`·`ammo`·`grenade`·`gear`·`radio` 다섯).
