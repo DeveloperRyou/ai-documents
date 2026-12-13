@@ -1,6 +1,6 @@
 # 통신 `comms` — 병사 사이 통신망 (#45)
 
-접촉(`Contact`)은 진영 전체가 바로 아는 것이 아니라 **병사마다 따로** 안다(`World.known[id]`). 병사 사이 통신망을 따라 보고가 퍼진다. 코드는 [`perception/comms.ts`](../../packages/sim/src/perception/comms.ts), 식·값은 [../calc/vision.md](../calc/vision.md) "접촉 보고", 수치 근거는 `docs/research/45-59-comms.md`.
+접촉(`Contact`)은 진영 전체가 바로 아는 것이 아니라 **병사마다 따로** 안다(`World.known[id]`). 병사 사이 통신망을 따라 보고가 퍼진다. 코드는 [`Perception/Comms.cs`](../../dotnet/Tctp.Sim/Perception/Comms.cs), 식·값은 [../calc/vision.md](../calc/vision.md) "접촉 보고", 수치 근거는 `docs/research/45-59-comms.md`.
 
 ## 수단
 

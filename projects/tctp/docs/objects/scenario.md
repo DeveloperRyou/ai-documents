@@ -1,6 +1,6 @@
 # 시나리오 `Scenario` · 캠페인
 
-코드: [`packages/sim/src/content/scenario.ts`](../../packages/sim/src/content/scenario.ts) (시나리오), [`packages/client/src/content.ts`](../../packages/client/src/content.ts) (캠페인 타입).
+코드: [`dotnet/Tctp.Sim/Content/Scenario.cs`](../../dotnet/Tctp.Sim/Content/Scenario.cs) (시나리오), [`packages/client/src/content.ts`](../../packages/client/src/content.ts) (캠페인 타입).
 데이터: `content/scenarios/<id>.json`, [`content/campaign.json`](../../content/campaign.json), [`content/names.json`](../../content/names.json).
 
 ## 시나리오 `Scenario`

@@ -3,12 +3,12 @@ name: run-tctp
 description: Run, start, launch, screenshot, or visually check TCTP in a browser -- replay a drill in the 행동 확인장 (`?debug=drills&drill=<id>`) to a given second and read its checks, open a scenario in the game view, or capture the menu. Use for "확인장 확인", "드릴 재생해서 화면 봐", "게임 띄워서 스크린샷", or confirming a sim change on screen (not just tests).
 ---
 
-TCTP는 Vite 웹앱입니다. 에이전트는 `.claude/skills/run-tctp/run.sh` 하나로 띄우고 조작합니다. 이 스크립트가 dev 서버(5175)를 필요할 때만 띄우고, headless Chromium(playwright)으로 페이지를 열어 HUD·판정·콘솔 오류를 출력하고 스크린샷을 남깁니다.
+TCTP는 C# 시뮬 서버(5180)와 Vite 웹앱(5175)입니다. 에이전트는 `.claude/skills/run-tctp/run.sh` 하나로 띄우고 조작합니다. 이 스크립트가 `npm run dev`(서버+화면)를 필요할 때만 띄우고, headless Chromium(playwright)으로 페이지를 열어 HUD·판정·콘솔 오류를 출력하고 스크린샷을 남깁니다.
 경로는 모두 레포 루트(`tctp/`) 기준입니다.
 
 ## Prerequisites
 
-Node ≥ 22, `npm install` 완료. playwright는 프로젝트 의존성이 아닙니다. `run.sh`가 처음 실행될 때 `~/.cache/tctp-run`에 `playwright@1.62.1`을 설치하고, 브라우저가 없으면 `playwright install chromium`도 합니다. 따로 할 일은 없습니다.
+Node ≥ 22, .NET SDK 10, `npm install` 완료. playwright는 프로젝트 의존성이 아닙니다. `run.sh`가 처음 실행될 때 `~/.cache/tctp-run`에 `playwright@1.62.1`을 설치하고, 브라우저가 없으면 `playwright install chromium`도 합니다. 따로 할 일은 없습니다.
 
 ## Run (agent path)
 
@@ -38,19 +38,19 @@ console errors: none
 - 스크린샷은 `/tmp/tctp-shots/`에 저장됩니다(`SHOTS=`로 바꿀 수 있음). 콘솔 오류가 있으면 종료 코드가 1입니다.
 - 스크린샷은 메인 컨텍스트에서 `Read`하지 않습니다. 화면 판정은 로컬 비전 모델로 합니다:
   `python3 .claude/skills/local-llm/scripts/run.py call --model vision --images /tmp/tctp-shots/<파일>.png --user-text "<볼 것>"`
-- 드릴 id 목록: `grep -o 'id: "[^"]*"' packages/sim/src/drills/drills.ts`
-- dev 서버 로그(스크립트가 띄웠을 때): `/tmp/tctp-dev.log`. 서버 끄기: `lsof -ti:5175 -sTCP:LISTEN | xargs -r kill`
+- 드릴 id 목록: `npm test -- --list | grep '^드릴'` (없으면 `grep -o 'Id = "[^"]*"' dotnet/Tctp.Drills/Drills.cs`)
+- dev 서버 로그(스크립트가 띄웠을 때): `/tmp/tctp-dev.log`. 서버 끄기: `lsof -ti:5175 -ti:5180 -sTCP:LISTEN | xargs -r kill`
 
 ## Run (human path)
 
 ```bash
-npm run dev   # → http://localhost:5175 (?debug=drills, ?scenario=...). Ctrl-C 로 끈다
+npm run dev   # → http://localhost:5175 (?debug=drills, ?scenario=...) + 시뮬 서버. Ctrl-C 로 끈다
 ```
 
 ## Test
 
 ```bash
-npm run check   # typecheck + Biome + Vitest (드릴 e2e 포함). 185 tests 통과 확인
+npm run check   # typecheck + Biome + C# 시험 (드릴 e2e 포함)
 ```
 
 ## Gotchas

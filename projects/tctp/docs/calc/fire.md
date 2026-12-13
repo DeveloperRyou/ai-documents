@@ -1,11 +1,11 @@
 # 사격 계산
 
-코드: [`command/action.ts`](../../packages/sim/src/command/action.ts) `fireStep` (조준·당김), [`combat/volume.ts`](../../packages/sim/src/combat/volume.ts) `planPull` (사격량), [`combat/fire.ts`](../../packages/sim/src/combat/fire.ts) `pullTrigger` (한 발), [`body/wound.ts`](../../packages/sim/src/body/wound.ts) `rollWound` (부상).
+코드: [`Command/Action.cs`](../../dotnet/Tctp.Sim/Command/Action.cs) `fireStep` (조준·당김), [`Combat/Volume.cs`](../../dotnet/Tctp.Sim/Combat/Volume.cs) `planPull` (사격량), [`Combat/Fire.cs`](../../dotnet/Tctp.Sim/Combat/Fire.cs) `pullTrigger` (한 발), [`Body/Wound.cs`](../../dotnet/Tctp.Sim/Body/Wound.cs) `rollWound` (부상).
 행동 필드는 [../objects/action.md](../objects/action.md), 화기·탄약 값은 [../objects/equipment.md](../objects/equipment.md). 난수 쓰는 곳은 [random/rolls.md](random/rolls.md).
 
 탄 하나하나를 날리지 않는다. 방아쇠를 당긴 틱에 탄도선을 그어 바로 판정하고, 결과는 `World.shots`(화면 효과용)에 남긴다.
 
-## 1. 명령 → 조준 계수·사격량 (`FIRE_ORDER`, [`command/command.ts`](../../packages/sim/src/command/command.ts))
+## 1. 명령 → 조준 계수·사격량 (`FIRE_ORDER`, [`Command/Order.cs`](../../dotnet/Tctp.Sim/Command/Order.cs))
 
 | 명령 | 조준 시간 `aim` = 기준 조준 시간 × 조준 계수 | 사격량 (§2c) | 쓸어 쏘는 영역 |
 |---|---|---|---|
@@ -33,7 +33,7 @@
 ![조준을 덜 할수록 산포가 커진다 (제압사격 ≈ × 4.75)](img/fire-aim.svg)
 *조준을 덜 할수록 산포가 커진다 (제압사격 ≈ × 4.75)*
 
-## 2a. 쓸어 쏘는 영역 (제압사격, [`combat/sweep.ts`](../../packages/sim/src/combat/sweep.ts) `pickSweep`)
+## 2a. 쓸어 쏘는 영역 (제압사격, [`Combat/Sweep.cs`](../../dotnet/Tctp.Sim/Combat/Sweep.cs) `pickSweep`)
 
 명령은 지점만 준다. 영역은 쏘는 병사가 점사마다 **자기가 아는 접촉**(`knownOf(w, 병사)`, 직접 본 것과 들은 것)과 거리로 정한다. 실제 적 위치는 보지 않는다.
 
@@ -51,7 +51,7 @@
 - 접촉은 마지막으로 본 위치다 (안 보이게 된 적은 옛 자리). 못 알아본 적은 근거가 아니다 — 처음 몇 점사는 모호 반경으로 쏘다가 적을 알아보면 영역이 좁아진다.
 - 건물 벽·산울타리 같은 지형 윤곽은 아직 쓰지 않는다 (아는 접촉의 퍼짐만).
 
-## 2b. 사선 안전 ([`combat/clearline.ts`](../../packages/sim/src/combat/clearline.ts), #79)
+## 2b. 사선 안전 ([`Combat/ClearLine.cs`](../../dotnet/Tctp.Sim/Combat/ClearLine.cs), #79)
 
 사수 → 겨눌 자리 선 위(또는 가까이)에 **사수 눈에 보이는 아군**(투과 `VISION.track` 이상, 안 보이는 아군은 모름)이 있으면 쏘지 않는다. 명령에 `risk` 가 있으면 이 점검을 건너뛴다 (맞으면 보통 부상 경로).
 
@@ -70,7 +70,7 @@
 - 상수: `LINE.baseMargin` 0.75 m, `spreadCoef` 3, `minAlong` 0.8 m, `steps` [1.5, 3, 4.5] m. 모두 추정값 (조사 근거 없음).
 - 난수를 굴리지 않는다 (`random/rolls.md` 변화 없음).
 
-## 2c. 사격량 (`FIRE_VOLUME`, [`combat/volume.ts`](../../packages/sim/src/combat/volume.ts) `planPull`, #26)
+## 2c. 사격량 (`FIRE_VOLUME`, [`Combat/Volume.cs`](../../dotnet/Tctp.Sim/Combat/Volume.cs) `planPull`, #26)
 
 명령이 기준 사격량을 주고, 병사가 상황·상태·방아쇠 조절로 한 번 당길 발 수와 당김 사이 쉼을 정한다. 능력치는 쓰지 않는다 (명령·상황·상태·시드 잡음뿐).
 
@@ -124,7 +124,7 @@
 
 ### 근거와 기준 표 (#30) — 소총·기관총 산포 검증
 
-근거와 접근 실패는 [research/30-dispersion.md](../research/30-dispersion.md). 코드는 [`combat/accuracy.ts`](../../packages/sim/src/combat/accuracy.ts) (닫힌 식·근거 상수), 검증은 [`tools/src/accuracy.test.ts`](../../packages/tools/src/accuracy.test.ts) 와 드릴 `hit-*`.
+근거와 접근 실패는 [research/30-dispersion.md](../research/30-dispersion.md). 코드는 [`Combat/Accuracy.cs`](../../dotnet/Tctp.Sim/Combat/Accuracy.cs) (닫힌 식·근거 상수), 검증은 [`tools/src/accuracy.test.ts`](../../dotnet/Tctp.Tests/AccuracyTest.cs) 와 드릴 `hit-*`.
 
 **명중 확률 닫힌 식** (멈춘 표적, 평지·지물 없음): 가로 어긋남 = 총기 산포 σd 와 겨눔 어긋남 `VARY.hold × 기준 산포 × d` (자세 계수 없음, `fireStep`) 의 합성, 세로 = σd. 표적 상자 안(§4 반폭 0.25 m, 키 1.75 m, 조준점 키 × 0.6)에 들면 명중. 시뮬 한 발(1500회)과 ±0.04 안에서 같다.
 
@@ -201,7 +201,7 @@
 
 ### 기준표 — 40mm K200 파편 부상 확률 (거리 × 자세, #31)
 
-**전부 추정 표다.** 교범이 주는 것은 경계(살상 5 m, 130 m 안 사상, 장전 14~27 m)뿐이고, 거리별 확률·엎드림·엄폐 감소율은 개방 자료에서 못 찾았다 ([research/31-explosives.md](../research/31-explosives.md)). 아래 값은 위 식(`blastChance`)을 적은 것이고, `combat/blast.test.ts` 가 표 = 식, 그리고 시뮬레이션 6000회 결과가 표와 ±0.02 안(막힘은 벽 뒤 4 m)인지 본다.
+**전부 추정 표다.** 교범이 주는 것은 경계(살상 5 m, 130 m 안 사상, 장전 14~27 m)뿐이고, 거리별 확률·엎드림·엄폐 감소율은 개방 자료에서 못 찾았다 ([research/31-explosives.md](../research/31-explosives.md)). 아래 값은 위 식(`blastChance`)을 적은 것이고, `dotnet/Tctp.Tests/BlastTest.cs` 가 표 = 식, 그리고 시뮬레이션 6000회 결과가 표와 ±0.02 안(막힘은 벽 뒤 4 m)인지 본다.
 
 | 폭발점에서 거리 | 서 있음 | 엎드림 | 사이가 막힘 (서 있음) |
 |---|---|---|---|
@@ -215,7 +215,7 @@
 
 탄착 산포(사거리별)는 표를 만들지 않았다: K201 15 · G-25 18 · RPG-7 3 mrad 는 추정 유지, 교범은 "표적 5 m 안 탄착이면 명중" 판정만 준다 (FM 3-22.31 PDF 68쪽). 확률오차 사격표(TM 3-22.31)는 못 구했다.
 
-## 5a. 수류탄 투척 ([`combat/grenade.ts`](../../packages/sim/src/combat/grenade.ts), #37)
+## 5a. 수류탄 투척 ([`Combat/Grenade.cs`](../../dotnet/Tctp.Sim/Combat/Grenade.cs), #37)
 
 - **거리**: 닿는 거리 = `throwRange × THROW.rangeCoef[자세] × max(minLoadCoef, 1 − loadCoef × max(0, 하중 − baseLoad))`. 목표가 이보다 멀면 명령 거부.
 - **준비 시간**: `basePrepTime × THROW.prepCoef[자세] × FIRE.stressAim[심리] × 팔 조준 계수 (× 약해졌으면 WOUND.weak.aim)`, ± `VARY.aim`.
@@ -292,7 +292,7 @@ scale = (1 − d / R) × 구경 계수 × (1 − 0.6 × 발밑 엄폐) × (움�
 
 ## 상수 — 무엇을 하나
 
-### 쓸어 쏘는 영역 (`SWEEP`, [`combat/sweep.ts`](../../packages/sim/src/combat/sweep.ts))
+### 쓸어 쏘는 영역 (`SWEEP`, [`Combat/Sweep.cs`](../../dotnet/Tctp.Sim/Combat/Sweep.cs))
 | 상수 | 값 | 하는 일 | 키우면 |
 |---|---|---|---|
 | `SWEEP.gather` | 15 m | 명령 지점에서 이 안의 아는 접촉을 영역 근거로 삼음 | 멀리 흩어진 접촉까지 한 줄로 묶음 |

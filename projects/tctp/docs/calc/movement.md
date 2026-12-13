@@ -1,6 +1,6 @@
 # 이동 계산
 
-코드: [`body/soldier.ts`](../../packages/sim/src/body/soldier.ts) `speedOf`, [`command/action.ts`](../../packages/sim/src/command/action.ts) `ACTIONS.move`. 이동 행동의 필드는 [../objects/action.md](../objects/action.md).
+코드: [`Body/Soldier.cs`](../../dotnet/Tctp.Sim/Body/Soldier.cs) `speedOf`, [`Command/Action.cs`](../../dotnet/Tctp.Sim/Command/Action.cs) `ACTIONS.move`. 이동 행동의 필드는 [../objects/action.md](../objects/action.md).
 
 ## 낼 수 있는 속도 `speedOf(s, gait)` (m/s, 지형 계수 전)
 
@@ -40,7 +40,7 @@
 
 ## 경사 (#49)
 
-코드: [`body/soldier.ts`](../../packages/sim/src/body/soldier.ts) `SLOPE`, `slopeCoef`, [`command/action.ts`](../../packages/sim/src/command/action.ts) `slopeStep`, [`terrain/terrain.ts`](../../packages/sim/src/terrain/terrain.ts) `slopeAhead`, [`body/rates.ts`](../../packages/sim/src/body/rates.ts) `updateStamina`. 조사: [research/49-slope.md](research/49-slope.md).
+코드: [`Body/Soldier.cs`](../../dotnet/Tctp.Sim/Body/Soldier.cs) `SLOPE`, `slopeCoef`, [`Command/Action.cs`](../../dotnet/Tctp.Sim/Command/Action.cs) `slopeStep`, [`Terrain/Terrain.cs`](../../dotnet/Tctp.Sim/Terrain/Terrain.cs) `slopeAhead`, [`Body/Rates.cs`](../../dotnet/Tctp.Sim/Body/Rates.cs) `updateStamina`. 조사: [research/49-slope.md](research/49-slope.md).
 
 ```
 경사 S      = (고도(앞 SLOPE.lookahead m) − 고도(지금)) ÷ lookahead   (걸어가는 방향, 오르막 +)
@@ -69,7 +69,7 @@
 | `SLOPE.limit` | 0.6 | 이 경사(절댓값) 이상은 못 걸어 들어감 | 더 가파른 비탈도 오름 | 추정 (출처 없음, 튜닝 대상) |
 | `SLOPE.lookahead` | 3 m | 경사를 재는 앞쪽 거리 | 잔 요철에 덜 흔들림 | 추정 |
 
-## 경로 탐색 (`planRoute`, `command/path.ts`, #15)
+## 경로 탐색 (`planRoute`, `Command/Path.cs`, #15)
 
 이동 명령을 받을 때 병사마다 한 번 구해 `MoveAction.route` (중간 경유점 줄)에 둔다. 틱마다는 점을 차례로 걷기만 한다 (`MOVE.arrive` 안에 닿으면 지난 것으로 치고 멈추지 않음). 명령의 `via` 는 건너뛰지도 비키지도 않고 구간으로 나눠 따로 푼다.
 
@@ -84,11 +84,11 @@
 ```
 - 난수: 휘기에서 `w.rng` 를 구간 나눈 점마다 `gauss` 로 두 번 굴린다 (명령 때, 명령 `ids` 순서대로). 20m 보다 짧은 구간은 굴리지 않는다. [random/rolls.md](random/rolls.md).
 - `PATH.heuristicCoef` 가 1 보다 크면 최적에 조금 못 미쳐도 훨씬 적은 칸만 연다 (rasdorf 1000m 대각선: 1.0 → 57ms, 1.2 → 약 4ms).
-- 비용 예산 `PATH.budgetMs` 20ms/병사: `packages/tools/src/path.test.ts` 가 rasdorf 에서 분대 9명이 1000m 를 가로지르는 명령으로 잰다 (현재 약 4~5ms/병사 = 분대 약 40ms).
+- 비용 예산 `PATH.budgetMs` 20ms/병사: `dotnet/Tctp.Tests/PathTest.cs` 가 rasdorf 에서 분대 9명이 1000m 를 가로지르는 명령으로 잰다 (현재 약 4~5ms/병사 = 분대 약 40ms).
 - 목표가 건물 안이거나 막힌 곳에 둘러싸이면 닿을 수 있는 가장 가까운 칸까지 가서 선다 (행동은 안 끝나고 그 자리에 머문다, 정지·재명령으로 푼다).
 - 아직 안 한 것: 은폐·엄폐가 좋은 길을 고르기 (이슈 #15 "optionally"), 걷는 중 새로 막힌 길 다시 찾기 (지형은 안 바뀐다).
 
-## 병사 사이 간격 (`separate`, `command/spacing.ts`)
+## 병사 사이 간격 (`separate`, `Command/Shelter.cs`)
 
 사람은 지름 1m 실척이라 중심 사이가 `SPACING.min` 1m 보다 가까우면 안 된다. 행동이 한 틱 진행된 뒤 살아 있는 병사 짝을 id 순서로 훑어 겹친 만큼 떼어 놓는다 (난수 없음, 최대 `SPACING.passes` 4번 되풀이).
 
@@ -100,7 +100,7 @@
 - 밀린 자리가 통행 불가(건물·물)면 그 병사는 밀지 않는다. 한 점에 겹치면 id 로 정한 방향(황금각)으로 뗀다. 죽은 병사는 자리를 차지하지 않는다.
 - 여럿을 한 점으로 보내면 명령 `ids` 순서대로 자리를 나눠 받는다 (`slotOffset`): 0번은 그 점, 다음부터 육각 고리 (고리 k 에 6k 자리, 자리 사이 `SPACING.slot` 2m). 자리마다 `VARY.dest` 흔들림이 더해진다. 9명이면 반경 4m 안.
 
-## 대형 이동 (`command/formation.ts`·`group.ts`, #16)
+## 대형 이동 (`Command/Formation.cs`·`group.ts`, #16)
 
 이동 명령에 `formation`(`column` 종대 · `wedge` 쐐기 · `line` 횡대)이 있고 걸음이 걷기면 무리(`World.groups`)를 연다. 약진이면 대형을 쓰지 않고 예전 이동 그대로다. `formation` 을 빼도 예전 그대로다.
 
@@ -191,7 +191,7 @@
 
 ## 은폐·엄폐 찾기 (#11)
 
-명령 `conceal` / `cover` (위협 지점 `from`). 병사 한 명마다 `findShelter`([`command/shelter.ts`](../../packages/sim/src/command/shelter.ts)), 난수 없음.
+명령 `conceal` / `cover` (위협 지점 `from`). 병사 한 명마다 `findShelter`([`Command/Shelter.cs`](../../dotnet/Tctp.Sim/Command/Shelter.cs)), 난수 없음.
 
 ```
 후보 칸 = 선 자리에서 SHELTER.radius 안, SHELTER.step 간격, 통행 계수 > 0
@@ -216,7 +216,7 @@
 
 ## 자세 바꾸기 (#51)
 
-코드: [`body/soldier.ts`](../../packages/sim/src/body/soldier.ts) `POSTURE_SHIFT`, `shiftSeconds`, `setPosture`, `heightCoef`. 조사: [research/51-posture.md](research/51-posture.md).
+코드: [`Body/Soldier.cs`](../../dotnet/Tctp.Sim/Body/Soldier.cs) `POSTURE_SHIFT`, `shiftSeconds`, `setPosture`, `heightCoef`. 조사: [research/51-posture.md](research/51-posture.md).
 
 ```
 시간 = 기준 시간 × (높이 차 ÷ 0.8) × 하중 계수 × 다리 계수 ÷ 지구력 계수 ÷ 실혈 계수

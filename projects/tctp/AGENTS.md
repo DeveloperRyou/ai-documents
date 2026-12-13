@@ -6,13 +6,13 @@
 
 ## 명령어
 ```bash
-npm run dev          # 클라이언트 http://localhost:5175 — 메뉴. 게임 직행 ?scenario=bd1-react-to-contact (&seed=7 &view=2d|iso|3d|split &truth=1)
+npm run dev          # 시뮬 서버(ws://localhost:5180) + 화면 http://localhost:5175 — 메뉴. 게임 직행 ?scenario=bd1-react-to-contact (&seed=7 &view=2d|iso|3d|split &truth=1)
                      # 게임 화면 키: B 위성(실제 지도) · C 등고선 · G 격자(50m) · V 시야도(선택 분대) · N 통신망(디버그, 확인장도) · L 범례 · R 사후검토(명령 기록 재생·사건·노출 시간, 실제/아는 것 전환)
-                     # 행동 확인장 ?debug=drills (&drill=<id>) — sim/src/drills/drills.ts 의 드릴을 틱 단위로 재생
-npm run check        # typecheck + lint(Biome) + test(Vitest). 커밋 전 통과시킬 것
+                     # 행동 확인장 ?debug=drills (&drill=<id>) — dotnet/Tctp.Drills/Drills.cs 의 드릴을 틱 단위로 재생
+npm run check        # typecheck + lint(Biome) + C# 시험(.NET SDK 10). 커밋 전 통과시킬 것
 npm run format       # Biome 자동 수정
 npm run build        # 클라이언트 빌드 (CI 는 check + build)
-npx vitest run packages/sim/src/core/world.test.ts   # 테스트 파일 하나 (-t "<이름>" 으로 골라 돌리기)
+npm test -- <이름>      # 시험 골라 돌리기 (golden, 드릴 id 등. --list 로 목록)
 npm run headless -- 1 --n 10 --sec 120 [--scenario id] [--mutual [--full]]
 npm run bench:vision -- [--n 20,100,700] [--move]   # 병사 수별 틱당 ms·시야 비용 (대부대 성능)
 npm run charts       # docs/calc/img/*.svg 다시 그리기 (튜닝 상수·식을 바꾼 뒤)
@@ -20,21 +20,19 @@ npm run fetch-map -- <id> <남> <서> <북> <동> [이름]   # content/maps/<id>
 ```
 
 ## 구조
-- npm workspaces. 패키지끼리는 `@tctp/sim`, `@tctp/sim/<폴더>/<파일>` 로 가져온다 (소스 TS 를 그대로 씀, 빌드 단계 없음).
-- `packages/sim/src` 는 도메인 폴더로 나뉜다: `core`(상태 타입·`step`·시간·RNG·흔들림·리플레이) · `command`(명령·행동) · `body`(몸 상태·부상·`RATES`) · `combat`(사격) · `perception`(경계 시선·시야) · `terrain`(지도 형식·지형 격자) · `content`(장비·편제·시나리오 형식) · `view`(세션·스냅샷) · `drills`(드릴·테스트 도우미). 테스트는 대상 파일 곁. 새 파일은 맞는 폴더에 넣고 `index.ts` 에서 다시 내보낸다. 표는 `docs/ARCHITECTURE.md`.
-- `packages/sim`: tsconfig 에 DOM·node 타입이 없다. 시뮬에서 `window`, `document`, `fs`, `performance` 등을 쓰면 타입 오류가 나는 게 정상.
-- `packages/client`: 입력 → `Command` → `Session`(sim, 고정 틱 루프) → `Snapshot` → `Renderer` 구현이 그린다. 렌더러는 `World` 를 보지 않는다 (교체 방법은 `docs/ARCHITECTURE.md` "프런트엔드 경계").
+- **시뮬은 C#** (`dotnet/`): `Tctp.Sim`(netstandard2.1/C# 9, 파일·JSON 안 다룸. 폴더 `Core`·`Command`·`Body`·`Combat`·`Perception`·`Terrain`·`Content`·`View`) · `Tctp.Drills`(드릴) · `Tctp.Tools`(서버·헤드리스·벤치·그래프) · `Tctp.Tests`. 표는 `docs/ARCHITECTURE.md`, 실행은 `dotnet/README.md`.
+- npm workspaces: `packages/model`(서버 JSON 의 타입·표시용 값, `@tctp/model`) · `client` · `render3d` · `tools`(지도 생성). 시뮬 규칙을 TS 에 넣지 않는다. 시뮬의 타입·표시용 상수를 바꾸면 `packages/model` 도 고친다.
+- `packages/client`: 입력 → `Command` → (WebSocket) → 서버 `Session` → `Snapshot` → `Renderer` 구현이 그린다 (교체 방법은 `docs/ARCHITECTURE.md` "프런트엔드 경계"). 브라우저만으로 도는 모드는 없다.
 - `packages/render3d`: Three.js 3D 렌더러 POC (`?view=3d`). 지도에 층수·지붕 정보가 없어 건물 높이는 바닥 면적으로 어림한다.
 - `packages/tools`: Node 전용 도구. `content/` 를 읽고 쓴다.
-- `dotnet/`: C# 시뮬 (단계는 `dotnet/README.md`). 1~6단계 완료: 웹 2D 는 `?server=1` 이면 C# 로컬 서버, 아니면 TS sim. 드릴·테스트 이식과 TS sim 삭제는 남았다. TS 시뮬 규칙을 바꾸면 C# 도 고치고 `./dotnet/parity.sh` 로 대조한다.
 - `content/maps/raw/` 는 OSM·고도 원본 캐시 (git 제외).
-- 틱 흐름: 상태는 `step(world, cmds)`([`packages/sim/src/core/world.ts`](packages/sim/src/core/world.ts)) 안에서만 바뀌고, 명령은 `applyCommand`([`command/command.ts`](packages/sim/src/command/command.ts))로 들어가 병사 행동(`Action`, [`command/action.ts`](packages/sim/src/command/action.ts))이 되고, 행동이 매 틱 진행된다 (구조: [`docs/objects/action.md`](docs/objects/action.md)). 클라이언트는 틱마다 낸 명령을 `commandLog` 에 쌓은 뒤 `step` 을 부른다. 테스트·headless 는 `runReplay` + `stateHash`([`core/replay.ts`](packages/sim/src/core/replay.ts))로 결정성을 비교한다.
-- 콘텐츠: [`content/campaign.json`](content/campaign.json)(과정 사다리) → `scenarios/*.json` → `orgs/*.json`(편제) → `equipment.json`(화기·탄약). 병사는 `buildSoldiers`([`content/scenario.ts`](packages/sim/src/content/scenario.ts))로 편제에서 세운다. 지도는 `rasdorf.json`(마을)·`gamaksan.json`(산지, bd1).
-- 정보 안개: `World.contacts`(진영별 아는 적, [`perception/vision.ts`](packages/sim/src/perception/vision.ts)) → `snapshot` 이 거른다. 렌더러에 실제 적 위치를 넘기지 말 것 (`?truth=1` 디버그만).
+- 틱 흐름: 상태는 `Sim.Tick(world, cmds)`([`dotnet/Tctp.Sim/Core/World.cs`](dotnet/Tctp.Sim/Core/World.cs)) 안에서만 바뀌고, 명령은 `applyCommand`([`Command/Order.cs`](dotnet/Tctp.Sim/Command/Order.cs))로 들어가 병사 행동(`Action`, [`Command/Action.cs`](dotnet/Tctp.Sim/Command/Action.cs))이 되고, 행동이 매 틱 진행된다 (구조: [`docs/objects/action.md`](docs/objects/action.md)). 서버 `Session` 은 틱마다 낸 명령을 `commandLog` 에 쌓은 뒤 진행한다. 테스트·headless 는 `runReplay` + `stateHash`([`Core/World.cs`](dotnet/Tctp.Sim/Core/World.cs))로 결정성을 비교한다.
+- 콘텐츠: [`content/campaign.json`](content/campaign.json)(과정 사다리) → `scenarios/*.json` → `orgs/*.json`(편제) → `equipment.json`(화기·탄약). 병사는 `buildSoldiers`([`Content/Scenario.cs`](dotnet/Tctp.Sim/Content/Scenario.cs))로 편제에서 세운다. 지도는 `rasdorf.json`(마을)·`gamaksan.json`(산지, bd1).
+- 정보 안개: `World.contacts`(진영별 아는 적, [`Perception/Vision.cs`](dotnet/Tctp.Sim/Perception/Vision.cs)) → `snapshot` 이 거른다. 렌더러에 실제 적 위치를 넘기지 말 것 (`?truth=1` 디버그만).
 - `CLAUDE.md`, `AGENTS.md`, `docs/`, `.claude/` 는 ai-documents 레포(`projects/tctp/`)를 가리키는 심볼릭 링크다. 수정은 링크를 따라가 그쪽 레포에서 커밋·푸시한다.
 
 ## 원칙
-- **결정성**: 시드 RNG([`core/rng.ts`](packages/sim/src/core/rng.ts))만 쓴다 (`Math.random()` 금지). 시간은 정수 `tick` (1틱 = 0.25초, [`core/time.ts`](packages/sim/src/core/time.ts). 튜닝 수치는 초 단위로 적고 `secToTicks` 로 바꾼다). 같은 지도·시드·명령 기록 → 같은 `stateHash`. 시뮬에서 `Math.exp`·`Math.pow`·`**` 대신 [`core/detmath.ts`](packages/sim/src/core/detmath.ts) 를 쓴다 (V8 값은 C# 에서 재현할 수 없다).
+- **결정성**: 시드 RNG([`Core/Rng.cs`](dotnet/Tctp.Sim/Core/Rng.cs))만 쓴다 (`Math.random()` 금지). 시간은 정수 `tick` (1틱 = 0.25초, [`Core/Time.cs`](dotnet/Tctp.Sim/Core/Time.cs). 튜닝 수치는 초 단위로 적고 `secToTicks` 로 바꾼다). 같은 지도·시드·명령 기록 → 같은 `stateHash`. 시뮬에서 `Math.exp`·`Math.pow`·`**` 대신 [`Core/MathJs.cs`](dotnet/Tctp.Sim/Core/MathJs.cs) 를 쓴다 (OS libm 은 마지막 자리가 달라 기계마다 리플레이가 갈린다). 골든 회귀 시험이 지킨다 — 동작을 일부러 바꿨으면 `UPDATE_GOLDEN=1 npm test -- golden`.
 - **명령은 데이터**: 플레이어·AI 모두 `Command` 를 내고, 시뮬은 틱 시작 때 적용한다. 리플레이·사후검토·버그 재현은 명령 기록(`TimedCommand[]`)으로 한다.
 - **같은 사람 객체**: 아군·적 모두 `Soldier`. 진영과 장비만 다르다. 적 AI 도 플레이어와 같은 `Command` 만 쓴다.
 - **실제 지도, 연속 좌표**: 헥스 없음. 미터 좌표 (x 동쪽, y 남쪽, 원점 북서). 사람 = 지름 1m 실척.

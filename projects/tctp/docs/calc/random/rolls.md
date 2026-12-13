@@ -1,9 +1,9 @@
 # 난수를 쓰는 곳 (굴림 목록)
 
 [../README.md](../README.md) "한 틱 순서" 대로 적는다. 같은 단계 안은 병사 id 순. 흐름은 따로 적지 않으면 `World.rng`.
-분포 이름(`vary`, `gauss`, `inDisk` …)은 [README.md](README.md). 상수는 `VARY`([`core/vary.ts`](../../../packages/sim/src/core/vary.ts))와 각 파일의 튜닝 상수.
+분포 이름(`vary`, `gauss`, `inDisk` …)은 [README.md](README.md). 상수는 `VARY`([`Core/Vary.cs`](../../../dotnet/Tctp.Sim/Core/Vary.cs))와 각 파일의 튜닝 상수.
 
-## 흔들림 상수 `VARY` ([`core/vary.ts`](../../../packages/sim/src/core/vary.ts))
+## 흔들림 상수 `VARY` ([`Core/Vary.cs`](../../../dotnet/Tctp.Sim/Core/Vary.cs))
 
 | 상수 | 값 | 뜻 |
 |---|---|---|
@@ -17,7 +17,7 @@
 
 몸 수치의 흔들림(`RATES.*.vary`)은 [../rates.md](../rates.md).
 
-## 1. 명령 ([`command/command.ts`](../../../packages/sim/src/command/command.ts))
+## 1. 명령 ([`Command/Order.cs`](../../../dotnet/Tctp.Sim/Command/Order.cs))
 
 | 굴림 | 분포 | 결과 |
 |---|---|---|
@@ -29,7 +29,7 @@
 
 - 반응 시간 굴림은 명령을 받는 병사마다 (무력화·패닉이면 굴리지 않음). 명령 적용 시점에 굴리고, 미뤄 둔 명령이 적용될 때는 다시 굴리지 않는다.
 
-## 2. 행동 ([`command/action.ts`](../../../packages/sim/src/command/action.ts), [`combat/fire.ts`](../../../packages/sim/src/combat/fire.ts))
+## 2. 행동 ([`Command/Action.cs`](../../../dotnet/Tctp.Sim/Command/Action.cs), [`Combat/Fire.cs`](../../../dotnet/Tctp.Sim/Combat/Fire.cs))
 
 ### 이동
 | 굴림 | 분포 | 언제 |
@@ -69,7 +69,7 @@
 | (맞으면) 부상 | 아래 "부상" | |
 | 근탄 스트레스 | 사람마다 `vary(15 × 몰아쏘기, ±30%)` × scale | 제압 반경 안 사람 (id 순) |
 
-### 수류탄 던지기 ([`combat/grenade.ts`](../../../packages/sim/src/combat/grenade.ts))
+### 수류탄 던지기 ([`Combat/Grenade.cs`](../../../dotnet/Tctp.Sim/Combat/Grenade.cs))
 | 굴림 | 분포 | 결과 |
 |---|---|---|
 | 준비 시간 (던지기 첫 틱) | `vary(기준 준비 시간 × 계수, ±25%)` → `secToTicks` | 행동의 `until` |
@@ -95,7 +95,7 @@
 | 3 | 피격 스트레스 | `vary(30, ±30%)` |
 | 4 | 쇼크 (바로 패닉) | `chance(찰과 0.02 · 경상 0.1 · 중상 0.6 · 치명 0.9)` |
 
-## 2½. 듣기 ([`perception/hearing.ts`](../../../packages/sim/src/perception/hearing.ts) `updateHearing`, #35)
+## 2½. 듣기 ([`Perception/Hearing.cs`](../../../dotnet/Tctp.Sim/Perception/Hearing.cs) `updateHearing`, #35)
 
 | 굴림 | 분포 | 언제 |
 |---|---|---|
@@ -111,7 +111,7 @@
 | 스트레스 회복량 | `vary(회복 속도, ±50%)` × dt | 마지막 위협 뒤 4초가 지났고 스트레스 > 0 |
 | 패닉에서 벗어남 | `chance(perSecChance(0.25))` | 패닉이고 스트레스 < 30 |
 
-## 4. 경계 시선 ([`perception/scan.ts`](../../../packages/sim/src/perception/scan.ts), `World.lookRng`)
+## 4. 경계 시선 ([`Perception/Scan.cs`](../../../dotnet/Tctp.Sim/Perception/Scan.cs), `World.lookRng`)
 
 무력화된 병사, 사격·이동사격 중인 병사(눈이 겨누는 쪽에 고정)는 굴리지 않는다.
 
@@ -130,7 +130,7 @@
 
 혼자인 병사(분대원 1명)는 정면만 보고 굴리지 않는다 (돌아보기는 굴림).
 
-## 4-1. 기본 상태 ([`body/soldier.ts`](../../../packages/sim/src/body/soldier.ts) `updateBaseState`, `World.stateRng`)
+## 4-1. 기본 상태 ([`Body/Soldier.cs`](../../../dotnet/Tctp.Sim/Body/Soldier.cs) `updateBaseState`, `World.stateRng`)
 
 `updateBody` 끝에서 병사 id 순으로. 무력화·사망 병사는 굴리지 않는다.
 
@@ -139,7 +139,7 @@
 | 감시 → 휴식 지연 | 120초 × (1 ± 30%) 균등 → `secToTicks` | 행동·받을 명령이 없고 평온하고 교전이 없는데 `restTick` 이 아직 없을 때 |
 | 쉬다 일어나는 반응 시간 | 0 ~ 4틱 정수 균등 (`VARY.reaction` 1초) | 쉬는 중 교전이 생기고 `wake` 가 아직 없을 때 |
 
-## 4-2. 패닉 결과 ([`body/panic.ts`](../../../packages/sim/src/body/panic.ts) `choosePanic`, `World.stateRng`)
+## 4-2. 패닉 결과 ([`Body/Panic.cs`](../../../dotnet/Tctp.Sim/Body/Panic.cs) `choosePanic`, `World.stateRng`)
 
 병사가 패닉에 빠진 틱, `updateBody` 안에서 병사 id 순으로 한 번. 엄폐 속이거나 아는 적이 없으면 굴리지 않는다.
 

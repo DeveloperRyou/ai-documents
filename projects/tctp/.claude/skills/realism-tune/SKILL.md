@@ -9,7 +9,7 @@ TCTP의 수치는 근거가 있어야 한다. 사용자는 "어디서 나온 숫
 
 ## 1. 지금 값을 안다
 
-- 해당 상수·식을 찾는다: `grep -rn "<상수 이름>" packages/sim/src docs/calc`. 식 설명은 `docs/calc/<movement|fire|rates|vision>.md`, 난수 굴림은 `docs/calc/random/rolls.md`에 있다.
+- 해당 상수·식을 찾는다: `grep -rn "<상수 이름>" dotnet/Tctp.Sim docs/calc`. 식 설명은 `docs/calc/<movement|fire|rates|vision>.md`, 난수 굴림은 `docs/calc/random/rolls.md`에 있다.
 - 지금 결과를 숫자로 본다. 관련 드릴을 `sim-probe`로 덤프하면 "지금 12초에 죽음", "400m에서 1m 어긋남" 같은 비교 기준이 생긴다.
 - **바꾸기 전에** 밸런스 기준선을 남긴다. 같은 작업 폴더를 다른 세션이 쓰므로 `git stash`로 되돌려 비교하지 말고, 먼저 돌려서 저장해 둔다.
   ```bash
@@ -27,9 +27,9 @@ TCTP의 수치는 근거가 있어야 한다. 사용자는 "어디서 나온 숫
 - 상수는 이름 붙은 상수로 둔다. 초·m·kg 단위로 적고 계산할 때 `secToTicks`/`perSecChance`로 틱 단위로 바꾼다. 출발값은 `base…`(기준 …), 곱하는 값은 `…Coef`(… 계수)로 부른다. "배율"·"기본값"은 쓰지 않는다.
 - 같은 커밋에서 함께 고친다:
   - `docs/calc/<문서>.md`: 식 블록, 계수·상수 표, 계산 예, 그리고 **출처 줄**(`- 출처: … (확인) / … 는 추정`)
-  - 식을 바꿨으면 `packages/tools/src/calc-charts.ts`의 같은 식을 고치고 `npm run charts`
+  - 식을 바꿨으면 `dotnet/Tctp.Tools/Charts.cs`의 같은 식을 고치고 `npm run charts`
   - 난수 굴림을 더하거나 순서를 바꿨으면 `docs/calc/random/rolls.md`
-  - 화기·탄약 수치는 `content/equipment.json`(`note` 설명 포함), 테스트 가짜 장비는 `drills/test-util.ts`
+  - 화기·탄약 수치는 `content/equipment.json`(`note` 설명 포함), 테스트 가짜 장비는 `dotnet/Tctp.Drills/TestUtil.cs`
 - 옛 이름이 남았는지 본다: `grep -rn "<옛 이름>" packages content docs`
 
 ## 4. 확인한다

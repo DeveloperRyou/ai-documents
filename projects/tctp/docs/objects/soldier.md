@@ -1,6 +1,6 @@
 # 병사 `Soldier`
 
-아군·적 모두 같은 객체. 진영과 장비만 다르다. 코드: [`packages/sim/src/core/types.ts`](../../packages/sim/src/core/types.ts).
+아군·적 모두 같은 객체. 진영과 장비만 다르다. 코드: [`dotnet/Tctp.Sim/Core/Types.cs`](../../dotnet/Tctp.Sim/Core/Types.cs).
 시나리오의 편제에서 `buildSoldiers` 가 만든다 ([scenario.md](scenario.md)). 직접 JSON 으로 쓰지 않는다.
 
 | 필드 | 타입 | 뜻 |
@@ -22,7 +22,7 @@
 | `blood` | number | 혈액량 (mL, 처음 5000). 출혈로 준다 |
 | `stress` | number | 스트레스 0~100. 화력에 눌린 정도 |
 | `threatTick` | number \| null | 마지막으로 위협(근탄·피탄·폭발·전우 피격)을 받은 틱. 조용해진 뒤에야 스트레스가 풀린다 |
-| `heardTick` | number \| null | 마지막으로 적 총성·폭발음을 들은 틱 (#35, [`perception/hearing.ts`](../../packages/sim/src/perception/hearing.ts)). 회복을 미루지는 않는다 |
+| `heardTick` | number \| null | 마지막으로 적 총성·폭발음을 들은 틱 (#35, [`Perception/Hearing.cs`](../../dotnet/Tctp.Sim/Perception/Hearing.cs)). 회복을 미루지는 않는다 |
 | `nearMisses` | number[] | 최근 `volumeWindow`(3초) 안 근탄 틱들. 몰아 날아온 탄일수록 근탄 하나가 더 누른다 ([../calc/rates.md](../calc/rates.md)) |
 | `stressLevel` | `StressLevel` | 심리 단계 (아래). `stress` 와 이전 단계에서 정해진다 |
 | `order` | `{tick, cmd} \| null` | 혼란·위축 중 받아 둔 명령. `tick` 이 되면 적용 |
@@ -38,7 +38,7 @@
 | `action` | `Action \| null` | 지금 하는 행동. 없으면 감시 ([action.md](action.md)) |
 | `restTick` | `number \| null` | 할 일 없이 평온한 감시 병사가 저절로 쉬기 시작할 틱 (아래 "기본 상태"). 조건이 깨지면 null |
 
-## 몸 상태 ([`body/soldier.ts`](../../packages/sim/src/body/soldier.ts))
+## 몸 상태 ([`Body/Soldier.cs`](../../dotnet/Tctp.Sim/Body/Soldier.cs))
 
 수치는 모두 이름 붙은 상수(`POSTURE_HEIGHT`, `BASE_SPEED`, `RUSH_SPEED`, `LOAD`, `STAMINA`, `STRESS`, `WOUND`)이고 대략값이다.
 늘고 주는 양(스트레스 증감·지구력 소모와 회복·출혈)과 확률 전환은 [../calc/rates.md](../calc/rates.md) (`RATES`)에 따로 모아 두었다. 여기에는 문턱과 그 결과만 적는다.
@@ -47,7 +47,7 @@
 우선순위: `dead` 사망 > `incapacitated` 무력화(부상) > `panicked` 패닉(심리적 무력화) > `suppressed` 제압 > `reloading` 재장전 > `firing` 사격 > `resting` 휴식 > `moving` 이동 > `watching` 감시.
 "대기"(아무것도 아님) 상태는 없다 (#25). 병사는 늘 기본 상태 넷 중 하나다: 휴식 `resting` · 이동 `moving` · 교전 `firing`/`reloading` (제압·패닉 포함) · 감시 `watching`.
 
-### 기본 상태 전환 (`updateBaseState`, [`body/soldier.ts`](../../packages/sim/src/body/soldier.ts), 튜닝 `BASE_STATE`)
+### 기본 상태 전환 (`updateBaseState`, [`Body/Soldier.cs`](../../dotnet/Tctp.Sim/Body/Soldier.cs), 튜닝 `BASE_STATE`)
 - 할 일(행동)·받을 명령이 없고 평온(`calm`)하고 교전이 없으면(`combatFloor = 0`: 아는 적이 500m 안에 없고 60초 안에 적 소리를 못 들음) 감시 상태로 `restTick` 을 정해 두고, 그 틱까지 그대로면 저절로 휴식 행동에 든다. 지연 = `baseRestDelay`(120초) × (1 ± `restDelayVary` 30%) = 84 ~ 156초, `World.stateRng` 로 병사마다 굴려 분대원이 한 틱에 함께 쉬지 않는다. 이동을 마친 병사도 이 규칙으로 감시 → 휴식이 된다.
 - 쉬기 시작하면 (명령이든 저절로든) 서 있던 병사는 앉는다 (`crouch`).
 - 쉬는 중 평온이 깨지면(근탄·총성) 그 틱에 바로, 교전이 생기면(적을 알게 됨) 반응 시간(0 ~ `VARY.reaction` 1초, `stateRng`) 뒤 휴식을 그치고 감시로 돌아온다.
@@ -69,7 +69,7 @@
 | `moving` | 이번 틱에 움직임 | 지구력 소모, 발견되기 쉬움 |
 | `watching` | 그 밖 (할 일 없이 깨어 둘레를 살핌) | 경계 구역을 제대로 훑는다 |
 
-### 부상 `Wound` ([`body/wound.ts`](../../packages/sim/src/body/wound.ts))
+### 부상 `Wound` ([`Body/Wound.cs`](../../dotnet/Tctp.Sim/Body/Wound.cs))
 체력 숫자는 없다. 맞을 때마다 부상 하나를 굴려 `wounds` 에 쌓는다: `{ part, severity, bleed (mL/초), tick, fatal? }`. `fatal` = 총탄 가슴·복부 치명상이 즉사 굴림에 걸림 (`isDead`). 머리 치명상은 `fatal` 없이도 늘 즉사.
 - 부위 `part`: `head`, `torso`, `abdomen`, `leftArm`, `rightArm`, `leftLeg`, `rightLeg`. 급소(`WOUND.vital`) = 머리·가슴·복부.
 - 정도 `severity`: `graze` 찰과 / `light` 경상 / `severe` 중상 / `critical` 치명. 확률표(`WOUND.bullet`, `WOUND.fragment`)에서 부위별로 굴린다.
@@ -124,7 +124,7 @@
 - 자세 바꾸기는 바로 되지 않는다: `setPosture` 가 `shift` 를 세우고, 바꾸는 시간이 지난 틱에 `posture` 가 확정된다. 시간은 짐 없는 남자 기준 서기→엎드림 1.0초, 엎드림→서기 1.1초 × 하중·지구력·다리·실혈 계수 ([../calc/movement.md](../calc/movement.md) "자세 바꾸기"). 도중에는 사격(조준 포함)하지 못하고 포복 속도로만 움직이며, 몸은 보이고 맞을 수 있다(높이는 선형 보간). 제압당한 병사는 엎드리라는 명령만 받는다.
 - 엎드린 몸은 바라보는 방향으로 길게 눕는다 (발 → 머리 = `facing`). 피탄 판정이 이 방향을 쓴다 ([../calc/fire.md](../calc/fire.md) "맞은 부위").
 
-### 경계 (시선) `look` — [`perception/scan.ts`](../../packages/sim/src/perception/scan.ts)
+### 경계 (시선) `look` — [`Perception/Scan.cs`](../../dotnet/Tctp.Sim/Perception/Scan.cs)
 - 몸 방향(`facing`)과 눈 방향(`look`)이 따로다. 매 틱 행동 다음, 탐지 전에 `updateScan` 이 정한다 (튜닝 `SCAN`). 난수는 시선 전용 `World.lookRng` 만 써서 사격·피해 난수 흐름을 흔들지 않는다.
 - 볼 곳(`lookAim`)을 고르면 눈은 고개를 돌리듯 따라간다: 매 틱 남은 각의 `SCAN.ease`(50%), 최고 `SCAN.turnMax`(300°/초).
 - 고개는 몸 정면 ± `SCAN.neck`(90°) 안에서만 돈다. 위협 쪽(아는 적·돌아보기)이 그 밖이면 `bodyAim` 을 잡아 멈춰 있는 병사는 고개가 한계에서 `SCAN.bodyLead`(15°) 안쪽까지 먼저 돈 뒤 몸을 돌린다 (`SCAN.bodyTurn` 서기·앉기 240°/초, 엎드려 45°/초). 걷는 중이면 몸은 진행 방향에 묶여 고개만 한계까지 돌린다. 평소 구역 훑기로는 몸을 돌리지 않는다 (맨 뒤의 후방은 고개 한계 + 주변 시야로 본다).
@@ -142,7 +142,7 @@
 
 ## 몸 크기 `BodySize`
 
-| 필드 | 뜻 | 기본값 (`BODY`, [`body/soldier.ts`](../../packages/sim/src/body/soldier.ts)) |
+| 필드 | 뜻 | 기본값 (`BODY`, [`Body/Soldier.cs`](../../dotnet/Tctp.Sim/Body/Soldier.cs)) |
 |---|---|---|
 | `w` | 가로 (어깨 폭) | 0.5 m |
 | `d` | 세로 (가슴 두께) | 0.3 m |
@@ -162,10 +162,10 @@
 - `weaponsOf(loadout, catalog)` 로 화기만 뽑는다. `checkLoadout` 은 없는 장비·탄약·0 이하 수량을 오류로 돌려준다.
 
 ### 휴대 한도
-- 화기 칸: 주화기(`primary`) 1정, 보조(`secondary`) 1정 (`WEAPON_SLOTS`, [`content/equipment.ts`](../../packages/sim/src/content/equipment.ts)). 탄약·장구는 칸 없이 무게로만 제한.
+- 화기 칸: 주화기(`primary`) 1정, 보조(`secondary`) 1정 (`WEAPON_SLOTS`, [`Content/Equipment.cs`](../../dotnet/Tctp.Sim/Content/Equipment.cs)). 탄약·장구는 칸 없이 무게로만 제한.
 - 무게: 공통 장구 + 직책 장비 합이 몸무게 × `LOAD.maxRatio`(0.7, 49kg) 를 넘으면 오류 (`checkCarry`). 편제는 교범 접근하중 상한 × `LOAD.limitRatio`(0.45, 31.5kg) 안이어야 한다 (콘텐츠 테스트).
 - `checkOrg` 가 구성원마다 둘 다 검사한다. 지금 가장 무거운 구성원도 45% 안.
 
 ## 아직 없는 것
 응급처치(지혈대·압박, 리더 로직과 함께), 방호구(방탄모·방탄복이 부상을 줄이는 것), 사기(분대 단위로 둘 예정), 빈 탄창 무게, 적에게 보이는 상태(쓰러짐 등).
-상태 필드를 늘리면 `stateHash`([`core/replay.ts`](../../packages/sim/src/core/replay.ts))에도 섞어야 결정성 테스트가 검사한다.
+상태 필드를 늘리면 `stateHash`([`Core/World.cs`](../../dotnet/Tctp.Sim/Core/World.cs))에도 섞어야 결정성 테스트가 검사한다.
