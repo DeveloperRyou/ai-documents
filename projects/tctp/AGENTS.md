@@ -24,6 +24,7 @@ npm run fetch-map -- <id> <남> <서> <북> <동> [이름]   # content/maps/<id>
 - npm workspaces: `packages/model`(서버 JSON 의 타입·표시용 값, `@tctp/model`) · `client` · `render3d` · `tools`(지도 생성). 시뮬 규칙을 TS 에 넣지 않는다. 시뮬의 타입·표시용 상수를 바꾸면 `packages/model` 도 고친다.
 - `packages/client`: 입력 → `Command` → (WebSocket) → 서버 `Session` → `Snapshot` → `Renderer` 구현이 그린다 (교체 방법은 `docs/ARCHITECTURE.md` "프런트엔드 경계"). 브라우저만으로 도는 모드는 없다.
 - `packages/render3d`: Three.js 3D 렌더러 POC (`?view=3d`). 지도에 층수·지붕 정보가 없어 건물 높이는 바닥 면적으로 어림한다.
+- `unity/`: Unity 게임 클라이언트 (`docs/UNITY.md`). 시뮬은 `dotnet/Tctp.Unity` DLL 로 프로세스 안에서 돌리고 화면은 `Snapshot`·`MapData` 만 읽는다. `scripts/unity.sh build|shot|play`.
 - `packages/tools`: Node 전용 도구. `content/` 를 읽고 쓴다.
 - `content/maps/raw/` 는 OSM·고도 원본 캐시 (git 제외).
 - 틱 흐름: 상태는 `Sim.Tick(world, cmds)`([`dotnet/Tctp.Sim/Core/World.cs`](dotnet/Tctp.Sim/Core/World.cs)) 안에서만 바뀌고, 명령은 `applyCommand`([`Command/Order.cs`](dotnet/Tctp.Sim/Command/Order.cs))로 들어가 병사 행동(`Action`, [`Command/Action.cs`](dotnet/Tctp.Sim/Command/Action.cs))이 되고, 행동이 매 틱 진행된다 (구조: [`docs/objects/action.md`](docs/objects/action.md)). 서버 `Session` 은 틱마다 낸 명령을 `commandLog` 에 쌓은 뒤 진행한다. 테스트·headless 는 `runReplay` + `stateHash`([`Core/World.cs`](dotnet/Tctp.Sim/Core/World.cs))로 결정성을 비교한다.
