@@ -33,7 +33,7 @@ npm run fetch-map -- <id> <남> <서> <북> <동> [이름]   # content/maps/<id>
 
 ## 원칙
 - **결정성**: 시드 RNG([`Core/Rng.cs`](dotnet/Tctp.Sim/Core/Rng.cs))만 쓴다 (`Math.random()` 금지). 시간은 정수 `tick` (1틱 = 0.25초, [`Core/Time.cs`](dotnet/Tctp.Sim/Core/Time.cs). 튜닝 수치는 초 단위로 적고 `secToTicks` 로 바꾼다). 같은 지도·시드·명령 기록 → 같은 `stateHash`. 시뮬에서 `Math.exp`·`Math.pow`·`**` 대신 [`Core/MathJs.cs`](dotnet/Tctp.Sim/Core/MathJs.cs) 를 쓴다 (OS libm 은 마지막 자리가 달라 기계마다 리플레이가 갈린다). 골든 회귀 시험이 지킨다 — 동작을 일부러 바꿨으면 `UPDATE_GOLDEN=1 npm test -- golden`.
-- **병렬은 읽기 전용 계산만**: 시선 계산처럼 상태를 읽기만 하는 것을 미리 나눠 구하고, 상태 변경·난수 굴림은 순차로 한다 (`WarmSight`). 결과가 스레드 수와 무관해야 한다.
+- **병렬은 순서가 없는 일만**: 병사 한 명에게만 속한 계산(시선, 탐지 점수, 자기 접촉)은 나눠 돌리고, 공용 난수 굴림과 다른 병사에게 영향을 주는 변경(보고)은 정해진 순서로 순차 처리한다 (`UpdateVision`). 결과가 스레드 수와 무관해야 한다.
 - **명령은 데이터**: 플레이어·AI 모두 `Command` 를 내고, 시뮬은 틱 시작 때 적용한다. 리플레이·사후검토·버그 재현은 명령 기록(`TimedCommand[]`)으로 한다.
 - **같은 사람 객체**: 아군·적 모두 `Soldier`. 진영과 장비만 다르다. 적 AI 도 플레이어와 같은 `Command` 만 쓴다.
 - **실제 지도, 연속 좌표**: 헥스 없음. 미터 좌표 (x 동쪽, y 남쪽, 원점 북서). 사람 = 지름 1m 실척.
