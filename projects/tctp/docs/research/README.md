@@ -28,6 +28,11 @@
 | [54-55-morale-panic.md](54-55-morale-panic.md) | #54 #55 | 사기·패닉 | 못 찾음 (Marshall 수치는 부정확 판정) |
 | [66-bd3-ambush.md](66-bd3-ambush.md) | #66 | BD3 매복 대응 절차 | 2007 판 단계 확인, 2016/2024 번호 충돌 |
 | [70-trees.md](70-trees.md) | #70 | 나무 밀도 | 줄기 밀도 2차, 굵은 줄기 분포 없음 |
+| [103-squad-actions.md](103-squad-actions.md) | #103 | 분대·조 행동 목록 | 행동별 발동·파라미터·종료·역할 정리, 드릴 단계는 2016판 |
+| [99-movement-techniques.md](99-movement-techniques.md) | #99 | 전술기동 3종 | 절차·선택 조건 교범 확인, bound 길이는 추정 |
+| [87-formation.md](87-formation.md) | #87 | 대형 간격·안내점 | 간격 값 보강, 횡대 4 m 대 10 m 결정 필요 |
+| [90-resupply.md](90-resupply.md) | #90 | 보급 시간·탄 무게 | 200발 링크탄+드럼 3.14 kg 확인, 건네기 시간·K15 탄창·국군 휴대량 못 찾음 |
+| [21-rear-security.md](21-rear-security.md) | #21 | 이동 중 후방 경계 | 교범 확인 (unresearched.md 의 #21 대신) |
 | [unresearched.md](unresearched.md) | #18 #21 #22 #42 #68 #69 #75 | 미조사·종속 | 이유 표 |
 
 ## 원문 받기
