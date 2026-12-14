@@ -40,3 +40,6 @@ repos:
 
   - name: side-income
     remote: https://github.com/DeveloperRyou/side-income.git
+
+  - name: chess-shorts
+    remote: https://github.com/DeveloperRyou/chess-shorts.git
