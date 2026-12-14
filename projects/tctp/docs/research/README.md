@@ -43,7 +43,8 @@
 | [69-fortification.md](69-fortification.md) | #69 | 야전 진지 | 단계별 인시 확인, 교전 중에는 완성되지 않아 시나리오 사전 배치가 주 경로 |
 | [72-buildings.md](72-buildings.md) | #72 | 건물 객체 | 창·문·방 배치 값은 추정, 승인 필요 |
 | [74-collapse.md](74-collapse.md) | #74 | 건물 파손·붕괴 | "RPG 1발에 통과 구멍" 수락 기준이 교범과 맞지 않음 |
-| [unresearched.md](unresearched.md) | #18 #21 #22 #42 #68 #69 #75 | 미조사·종속 | 이유 표 |
+| [75-jev-decision.md](75-jev-decision.md) | #75 | 외부 판단 모델(jev) 검토 | 결정성 보장 없음·일부 판단이 설계 의도와 다름, 채택 안 함 권고 |
+| [unresearched.md](unresearched.md) | #18 #21 #22 #42 #68 #69 | 미조사·종속 | 이유 표 |
 
 ## 원문 받기
 
