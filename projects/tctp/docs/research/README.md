@@ -27,7 +27,7 @@
 | [46-47-light-optics.md](46-47-light-optics.md) | #46 #47 | 조도·시정·광학 | 시정(MOR) 식·장비 제원 확인, 밤 거리 계수는 추정 |
 | [54-55-morale-panic.md](54-55-morale-panic.md) | #54 #55 | 사기·패닉 | 대대 붕괴점(1954 ORO)·전투 피로 비율 확인, 분대 값·지휘관 상실 효과 없음 |
 | [66-bd3-ambush.md](66-bd3-ambush.md) | #66 | BD3 매복 대응 절차 | 2007 판 단계 확인, 2016/2024 번호 충돌 |
-| [70-trees.md](70-trees.md) | #70 | 나무 밀도 | 줄기 밀도 2차, 굵은 줄기 분포 없음 |
+| [70-trees.md](70-trees.md) | #70 | 나무 굵기 분포·시선·탄 방호 | 굵기 분포·시선 식 확인, 7.62 방호는 마른 목재 91 cm 라 대부분의 줄기는 소총탄이 관통 |
 | [103-squad-actions.md](103-squad-actions.md) | #103 | 분대·조 행동 목록 | 행동별 발동·파라미터·종료·역할 정리, 드릴 단계는 2016판 |
 | [99-movement-techniques.md](99-movement-techniques.md) | #99 | 전술기동 3종 | 절차·선택 조건 교범 확인, bound 길이는 추정 |
 | [87-formation.md](87-formation.md) | #87 | 대형 간격·안내점 | 간격 값 보강, 횡대 4 m 대 10 m 결정 필요 |
@@ -39,6 +39,10 @@
 | [89-explosives.md](89-explosives.md) | #89 | RPG·유탄 분산 | PG-7V 분산 확인, GP-25 는 2차, K201·사상 확률 못 찾음 |
 | [93-gunshot-sound.md](93-gunshot-sound.md) | #93 | 총성 dB·감쇠 | 총구 피크·감쇠·소음기 확인, 배경 문턱 못 찾음 |
 | [94-muzzle-flash.md](94-muzzle-flash.md) | #94 | 총구 섬광·소염기 | 낮 섬광 실측 못 찾음, 낮 섬광 0 유지 권고 |
+| [68-terrain.md](68-terrain.md) | #68 | 미세 지형·식생·계절·지면 | 지금 고도는 30 m 원본 보간, 줄기 시선 감쇠·NFI 식생 밀도 확인, 진창·눈 속도 계수 못 찾음 |
+| [69-fortification.md](69-fortification.md) | #69 | 야전 진지 | 단계별 인시 확인, 교전 중에는 완성되지 않아 시나리오 사전 배치가 주 경로 |
+| [72-buildings.md](72-buildings.md) | #72 | 건물 객체 | 창·문·방 배치 값은 추정, 승인 필요 |
+| [74-collapse.md](74-collapse.md) | #74 | 건물 파손·붕괴 | "RPG 1발에 통과 구멍" 수락 기준이 교범과 맞지 않음 |
 | [unresearched.md](unresearched.md) | #18 #21 #22 #42 #68 #69 #75 | 미조사·종속 | 이유 표 |
 
 ## 원문 받기
