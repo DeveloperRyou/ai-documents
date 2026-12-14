@@ -1,3 +1,15 @@
 # chess-shorts
 
 @.claude/RULES.md
+
+대본(`episodes/*.json`)으로 한국어 체스 쇼츠를 만든다. 사용법은 `README.md`.
+
+## 에피소드 작업 흐름
+
+1. 초안: `episodes/<이름>.json`을 쓰고 `python -m chess_shorts.episode preview <이름>`.
+2. 사용자에게 영상과 `review.md`를 보내고 **확인을 기다린다**.
+3. 수정 지시를 반영해 `preview`를 다시 실행하고 2로 돌아간다.
+4. 사용자가 그 버전을 명시적으로 승인했을 때만 `approve <이름>`(업로드)을 실행한다.
+
+- 체스에 관한 주장(수, 평가, 위협)은 `facts.json`이나 python-chess로 확인한 것만 대사에 넣는다.
+- 사용자가 GPU를 비워 줬다고 하기 전에는 CPU만 쓴다 (`--encoder libx264`, `CHESS_DEVICE=cpu`).
