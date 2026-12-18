@@ -88,6 +88,8 @@ Command (플레이어·AI 입력, commandLog 에 기록, 리플레이 대상)
 
 **지휘 권한**: `World.control = { side, echelon }` (시나리오의 `player`·`echelon`, 없으면 제한 없음). `echelon` 이 분대면 플레이어 진영 병사에게 개인 명령도 줄 수 있고(임무와 섞어도 나중 명령이 이김), 분대보다 높으면 개인 명령이 거부된다. 개인 명령에 `by: "debug"` 를 붙이면 항상 받는다.
 
+경계 구역 명령 `{ kind: "watch", side, unit, watch: { bearing, width } | null }` (#102): `World.units[…].watch` 에 둔다 (`stateHash` 에 들어감, 없으면 안 섞음). `null` 이면 해제. 병사에게는 조에 준 구역 > 분대에 준 구역; 분대에 주면 조별 구역을 덮는다. 폭이 `WATCH.minWidth`~`maxWidth`(10~360°) 밖이면 거부. 조원이 구역을 번호 순으로 나눠 훑고, 교전 규칙으로 쏠 표적은 구역 안을 먼저 고른다 (식은 [../calc/vision.md](../calc/vision.md) "경계 시선"). 행동을 바꾸지 않으므로 이동·사격 명령과 같이 간다. 웹 화면 키: W = 선택 분대가 커서 쪽 폭 90° 경계, Shift+W = 해제.
+
 혼란·위축된 병사는 명령을 늦게 받는다 (`Soldier.order`, [soldier.md](soldier.md)).
 
 ## 화면용

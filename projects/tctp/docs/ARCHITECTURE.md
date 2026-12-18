@@ -53,9 +53,10 @@ content/  (지도·시나리오 JSON)
 | 파일 | 내용 |
 |---|---|
 | [`Order.cs`](../dotnet/Tctp.Sim/Command/Order.cs) | 리더 로직: 분대·조 임무 `OrderSpec` 을 조원 개인 명령으로 나눔, 교전 규칙 `Roe`(hold·return·free)로 사격 고름 `updateLeaders`, 지휘 권한(`World.control`) |
-| [`Order.cs`](../dotnet/Tctp.Sim/Command/Order.cs) | `Command` 유니온(개인 명령 `Individual` + 부대 명령 `order`·`roe`), `applyIndividual`, `TimedCommand`, `applyCommand`, 혼란 중 미룬 명령 `applyDueOrders` |
+| [`Order.cs`](../dotnet/Tctp.Sim/Command/Order.cs) | `Command` 유니온(개인 명령 `Individual` + 부대 명령 `order`·`roe`·`watch`), `applyIndividual`, `TimedCommand`, `applyCommand`, 혼란 중 미룬 명령 `applyDueOrders` |
 | [`Path.cs`](../dotnet/Tctp.Sim/Command/Path.cs) | 경로 탐색 `planRoute`: 이동 명령 때 거친 격자 A* → 줄 당겨 펴기 → 시드 난수로 휘기, 튜닝 상수 `PATH`. 식은 [calc/movement.md](calc/movement.md) "경로 탐색" |
 | [`Shelter.cs`](../dotnet/Tctp.Sim/Command/Shelter.cs) | 병사 사이 최소 간격: 겹친 짝 떼기 `separate`(step 이 행동 뒤에 부름), 목표 둘레 먼저 선 병사 곁에서 멈추기 `blockedNear`, 여럿을 한 점으로 보낼 때의 자리 `slotOffset`, 튜닝 상수 `SPACING`. 식은 [calc/movement.md](calc/movement.md) |
+| [`Watch.cs`](../dotnet/Tctp.Sim/Command/Watch.cs) | 경계 구역 명령 `watch` (#102): 조원 칸 나누기 `WatchSlice`, 구역 안 판정 `InWatch`, 튜닝 상수 `WATCH`. 식은 [calc/vision.md](calc/vision.md) |
 | [`Formation.cs`](../dotnet/Tctp.Sim/Command/Formation.cs) | 대형 이동(#16): 대형 `FormationKind`·무리 `FormationGroup`·자리 계산 `slotPoint`·튜닝 `FORMATION`, 무리 열기 `openGroup`·안내점 진행 `updateGroups`(step 이 `updateActions` 앞에 부름). 식은 [calc/movement.md](calc/movement.md) "대형 이동" |
 | [`Supply.cs`](../dotnet/Tctp.Sim/Command/Supply.cs) | 장비 옮기기: 줍기 `collectStep`(쓰러진 전우·보급소에서, `planTake`·`transfer`·호환 탄 `canUseAmmo`, 튜닝 `COLLECT`), 건네기·받기 `giveStep`·`receiveStep`(전우끼리 양쪽 묶임·끊기면 거기까지, 튜닝 `GIVE`). 규칙은 [objects/action.md](objects/action.md) |
 | [`Action.cs`](../dotnet/Tctp.Sim/Command/Action.cs) | 병사 행동 `Action`(`move`·`fire`·`reload`·`rest`), 종류별 처리 함수 표 `ACTIONS`, 매 틱 `updateActions`, `destOf`, 튜닝 상수 `MOVE`. 구조는 [objects/action.md](objects/action.md) |
