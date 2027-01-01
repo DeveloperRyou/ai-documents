@@ -14,6 +14,7 @@
 - 대본을 쓰기 전에 `docs/STYLE.md`(글꼴, 의미 단위 줄바꿈, 효과음, 배경음악)와 `docs/PLAN.md`의 "채널 방향"을 읽고 따른다.
 - 체스에 관한 주장(수, 평가, 위협)은 `facts.json`이나 python-chess로 확인한 것만 대사에 넣는다.
 - 사용자가 GPU를 비워 줬다고 하기 전에는 CPU만 쓴다 (`--encoder libx264`, `CHESS_DEVICE=cpu`).
+- 영상, 유튜브, 구글 화면을 열 때는 항상 `scripts/open_chrome.py`로 Windows Chrome의 `boardgame` 프로필을 쓴다. 다른 프로필, Edge, WSL 브라우저로 열지 않는다.
 
 ## 제작팀
 
